@@ -37,7 +37,7 @@ body { padding-bottom: 0; }
 .brand-text span { font-size: 10px; letter-spacing: .3em; color: var(--mist); }
 
 .main-nav { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(8,10,22,.34); border: 1px solid var(--glass-border-soft); }
-.main-nav a { padding: 8px 15px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--mist); text-decoration: none; white-space: nowrap; transition: background .25s, color .25s; }
+.main-nav a { padding: 8px 12px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--mist); text-decoration: none; white-space: nowrap; transition: background .25s, color .25s; }
 .main-nav a:hover { color: #fff; background: rgba(255,255,255,.12); }
 .header-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .header-actions .btn-nav-outline, .header-actions .btn-red { padding: 9px 16px; font-size: 13.5px; }
@@ -283,3 +283,11 @@ html, body { max-width: 100%; }
   color: var(--gold); background: rgba(245,199,126,.09); border: 1px solid rgba(245,199,126,.35); transition: background .25s, transform .25s var(--ease);
 }
 .card-toggle:hover { background: rgba(245,199,126,.2); transform: translateY(-1px); }
+
+.main-nav .nav-staff { color: var(--gold); }
+.main-nav .nav-staff:hover { color: #fff; }
+
+/* Status-Kacheln im Hero: nichts darf überlappen */
+.hero-stats { grid-template-columns: 1fr 1fr; }
+.stat:first-child { grid-column: 1 / -1; }
+.stat b { flex-wrap: wrap; overflow-wrap: anywhere; }
