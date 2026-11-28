@@ -291,3 +291,42 @@ html, body { max-width: 100%; }
 .hero-stats { grid-template-columns: 1fr 1fr; }
 .stat:first-child { grid-column: 1 / -1; }
 .stat b { flex-wrap: wrap; overflow-wrap: anywhere; }
+
+/* ===== Über uns – Bento ===== */
+.about-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.about-main { grid-column: span 7; position: relative; overflow: hidden; padding: clamp(30px, 4.5vw, 60px); display: flex; flex-direction: column; justify-content: center; min-height: 380px; border-radius: 36px; }
+.about-main::before { content: ''; position: absolute; width: 420px; height: 420px; left: -140px; bottom: -200px; border-radius: 50%; background: radial-gradient(circle, rgba(255,90,71,.35), transparent 70%); pointer-events: none; }
+.about-kanji { position: absolute; right: -2%; top: 50%; translate: 0 -50%; font-family: var(--font-display); font-weight: 700; font-size: clamp(180px, 24vw, 340px); line-height: 1; color: rgba(255,255,255,.045); user-select: none; pointer-events: none; }
+.about-tag { position: relative; align-self: flex-start; margin-bottom: 18px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); background: rgba(245,199,126,.09); border: 1px solid rgba(245,199,126,.3); }
+.about-main p { position: relative; max-width: 22em; margin: 0 0 30px; font-family: var(--font-display); font-size: clamp(26px, 3.1vw, 42px); font-weight: 600; line-height: 1.35; letter-spacing: -.005em; }
+.about-main p em { font-style: normal; background: linear-gradient(100deg, #fff, var(--gold) 55%, #ff8a78); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.about-cta { position: relative; }
+.about-photo { grid-column: span 5; position: relative; margin: 0; overflow: hidden; min-height: 380px; border-radius: 36px; background: linear-gradient(150deg, rgba(255,90,71,.35), rgba(110,120,255,.25)); }
+.about-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.about-photo:hover img { transform: scale(1.06); }
+.about-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(7,9,18,.78), transparent 55%); pointer-events: none; }
+.about-photo figcaption { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 2px; padding: 16px 20px; border-radius: 22px; background: rgba(10,12,26,.5); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.about-photo figcaption span { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.about-photo figcaption b { font-family: var(--font-display); font-size: 20px; }
+.about-tile { grid-column: span 4; position: relative; overflow: hidden; min-height: 190px; padding: 26px 28px; border-radius: 30px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; transition: transform .5s var(--ease), border-color .3s, box-shadow .5s; }
+.about-tile:hover { transform: translateY(-6px); border-color: rgba(245,199,126,.5); box-shadow: var(--shadow-lg), var(--glass-hi); }
+.tile-kanji { font-family: var(--font-display); font-size: 54px; font-weight: 700; line-height: 1; letter-spacing: .04em; background: linear-gradient(135deg, var(--gold), #ff7a66); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.tile-no { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.about-tile h4 { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.25; }
+
+/* Spotlight, folgt dem Mauszeiger */
+.spot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity .4s; background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.13), transparent 60%); }
+.spot:hover::after { opacity: 1; }
+
+@media (max-width: 980px) {
+  .about-grid { grid-template-columns: 1fr 1fr; }
+  .about-main, .about-photo { grid-column: 1 / -1; }
+  .about-tile { grid-column: span 1; }
+  .about-tile:last-child { grid-column: 1 / -1; }
+  .about-photo { min-height: 300px; }
+  .about-main { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .about-tile, .about-tile:last-child { grid-column: 1 / -1; min-height: 150px; }
+}

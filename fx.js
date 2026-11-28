@@ -140,3 +140,15 @@
     run(g);
   });
 })();
+
+
+/* Spotlight-Effekt: Lichtfleck folgt dem Mauszeiger */
+(function () {
+  document.querySelectorAll('.spot').forEach(function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+})();
