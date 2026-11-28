@@ -96,3 +96,47 @@
     if (el._cal) el._cal.hidden = true;
   };
 })();
+
+
+/* News- und Jobkarten: Text einklappen, per Button ausklappen */
+(function () {
+  var LIMIT = 150;
+  function enhance(card) {
+    if (card.dataset.collapsible) return;
+    card.dataset.collapsible = '1';
+    var title = card.querySelector('h3');
+    if (!title) return;
+    var body = document.createElement('div');
+    body.className = 'card-body';
+    var n = title.nextSibling, tail = [];
+    while (n) {
+      var next = n.nextSibling;
+      if (n.nodeType === 1 && (n.classList.contains('btn-red') || n.classList.contains('job-hint'))) { n = next; continue; }
+      body.appendChild(n);
+      n = next;
+    }
+    if (!body.childNodes.length) return;
+    title.insertAdjacentElement('afterend', body);
+    requestAnimationFrame(function () {
+      if (body.scrollHeight <= LIMIT + 6) return;
+      body.classList.add('clamp');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'card-toggle'; btn.textContent = 'Mehr anzeigen';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.addEventListener('click', function () {
+        var open = body.classList.toggle('clamp') === false;
+        body.style.maxHeight = open ? body.scrollHeight + 'px' : '';
+        btn.textContent = open ? 'Weniger anzeigen' : 'Mehr anzeigen';
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      body.insertAdjacentElement('afterend', btn);
+    });
+  }
+  function run(grid) { grid.querySelectorAll('.news-card, .job-card').forEach(enhance); }
+  ['newsGrid', 'jobsGrid'].forEach(function (id) {
+    var g = document.getElementById(id);
+    if (!g) return;
+    new MutationObserver(function () { run(g); }).observe(g, { childList: true });
+    run(g);
+  });
+})();

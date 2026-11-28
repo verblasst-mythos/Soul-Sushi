@@ -2,74 +2,90 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SOUL SUSHI — Japanese Kitchen</title>
     <meta name="description" content="Soul Sushi Japanese Kitchen – Speisekarte, Tischreservierung, VIP Club und Jobs.">
-    <meta name="theme-color" content="#07080d">
+    <meta name="theme-color" content="#070912">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%23c82333%27/%3E%3Ctext x=%2750%27 y=%2770%27 font-size=%2765%27 text-anchor=%27middle%27 fill=%27%23f1e9da%27%3E魂%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="glass.css">
     <link rel="stylesheet" href="site.css">
 </head>
 <body>
 
-    <!-- GANZ OBEN: Ladenbesitzer & Made by -->
+    <!-- Ladenbesitzer & Made by -->
     <div class="top-watermark-bar">
-        Ladenbesitzer: <span>Eray Drewer & Kai Mueller</span> &nbsp;|&nbsp; Made by <span>Demetrio Fiel</span>
+        Ladenbesitzer: <span>Eray Drewer & Kai Mueller</span> <i class="sep"></i> Made by <span>Demetrio Fiel</span>
     </div>
 
+    <!-- Schwebende Glas-Kopfzeile -->
     <header class="site-header">
-        <div class="header-brand">
+        <a class="header-brand" href="#top" aria-label="Soul Sushi – nach oben">
             <div class="emblem-badge"><span class="emblem-kanji">魂</span></div>
             <div class="brand-text">
                 <h1>SOUL SUSHI</h1>
                 <span>JAPANESE KITCHEN</span>
             </div>
-        </div>
+        </a>
 
-        <nav class="main-nav">
+        <nav class="main-nav" aria-label="Hauptnavigation">
             <a href="#speisekarte" class="nav-link">Speisekarte</a>
             <a href="#vip" class="nav-link">VIP Club</a>
             <a href="#team" class="nav-link">Team</a>
             <a href="#jobs" class="nav-link">Jobs</a>
             <a href="#about" class="nav-link">Über Uns</a>
-            <a href="#termin" class="nav-link" onclick="openAppointmentModal(event)">Termin vereinbaren</a>
+            <a href="#termin" class="nav-link" onclick="openAppointmentModal(event)">Termin</a>
         </nav>
 
         <div class="header-actions">
             <div id="shopStatusBadge" class="status-badge"><span class="status-dot"></span><span id="shopStatusText">GEÖFFNET</span></div>
-            <a href="staff.html" class="btn-nav-outline">👤 Mitarbeiter</a>
             <button type="button" class="btn-nav-outline" onclick="openCustomerAuthModal()" id="customerNavBtn">🔑 Kunden-Login</button>
-            <button type="button" class="btn-nav-outline" onclick="openReservationModal()">Tisch reservieren</button>
             <button type="button" class="btn-red" onclick="openCartModal()">Warenkorb (<span id="cartCount">0</span>)</button>
         </div>
     </header>
 
-    <section class="hero-section">
-        <div class="hero-kanji" aria-hidden="true">魂</div>
-        <div id="embers" aria-hidden="true"></div>
-        <div class="hero-content">
-            <!-- HIER GEÄNDERT: Köln PLZ 7000 -->
-            <span class="eyebrow-red">Sushi Bar in Köln, PLZ 7000</span>
-            <h2 class="hero-title">Handwerk, <br>das man schmeckt.</h2>
-            <p class="hero-desc">Frischer Fisch, gereifter Reis und Meisterarbeit von Hand — gegründet aus Leidenschaft zur japanischen Küche, direkt in Köln.</p>
-            <div class="hero-buttons">
-                <button type="button" class="btn-red" onclick="openReservationModal()">Tisch reservieren</button>
-                <a href="#speisekarte" class="btn-nav-outline">Speisekarte →</a>
+    <!-- HERO -->
+    <section class="hero-section" id="top">
+        <div class="hero-stage">
+            <div class="hero-kanji" aria-hidden="true">魂</div>
+            <div id="embers" aria-hidden="true"></div>
+
+            <div class="hero-content">
+                <span class="eyebrow-red">Sushi Bar in Köln, PLZ 7000</span>
+                <h2 class="hero-title">Handwerk, <br><em>das man schmeckt.</em></h2>
+                <p class="hero-desc">Frischer Fisch, gereifter Reis und Meisterarbeit von Hand — gegründet aus Leidenschaft zur japanischen Küche, direkt in Köln.</p>
+                <div class="hero-buttons">
+                    <button type="button" class="btn-red" onclick="openReservationModal()">Tisch reservieren</button>
+                    <a href="#speisekarte" class="btn-nav-outline">Speisekarte →</a>
+                </div>
             </div>
-            <div class="hero-status-bar"><span class="status-dot-green"></span><span id="heroStatusSpan">GEÖFFNET</span> · <span id="heroActiveStaff">1 im Dienst</span> · Auslastung <span id="heroWorkload">Niedrig</span></div>
+
+            <aside class="hero-right-box glass">
+                <span class="hero-card-tag">Köln · PLZ 7000</span>
+                <h3>Dein Hotspot <br>in Köln.</h3>
+                <p>Erlebe exzellentes Sushi und japanische Gastfreundschaft im Herzen von Köln (PLZ 7000).</p>
+                <div class="hero-stats">
+                    <div class="stat"><small>Status</small><b><span class="status-dot-green"></span><span id="heroStatusSpan">GEÖFFNET</span></b></div>
+                    <div class="stat"><small>Team</small><b id="heroActiveStaff">1 im Dienst</b></div>
+                    <div class="stat"><small>Auslastung</small><b id="heroWorkload">Niedrig</b></div>
+                </div>
+                <button type="button" class="btn-red full-width" onclick="openReservationModal()">Tisch in Köln sichern</button>
+            </aside>
         </div>
-        <div class="hero-right-box">
-            <h3>Dein Hotspot <br>in Köln.</h3>
-            <p>Erlebe exzellentes Sushi und japanische Gastfreundschaft im Herzen von Köln (PLZ 7000).</p>
-            <button type="button" class="btn-red full-width" onclick="openReservationModal()">Tisch in Köln sichern</button>
-        </div>
+
+        <ul class="feature-strip">
+            <li class="glass"><span>🐟</span> Frischer Fisch</li>
+            <li class="glass"><span>🍚</span> Gereifter Reis</li>
+            <li class="glass"><span>🔪</span> Handwerk von Meisterhand</li>
+            <li class="glass"><span>📍</span> Köln · PLZ 7000</li>
+        </ul>
     </section>
 
     <main>
         <section id="news" class="content-section" hidden>
             <div class="section-header">
+                <span class="section-eyebrow">Aktuelles</span>
                 <h2>Neuigkeiten</h2>
             </div>
             <div id="newsGrid" class="news-grid"></div>
@@ -77,6 +93,7 @@
 
         <section id="speisekarte" class="content-section">
             <div class="section-header">
+                <span class="section-eyebrow">01 — Menü</span>
                 <h2>Speisekarte & Menü</h2>
             </div>
             <div id="menuTabsContainer" class="menu-tabs-row"></div>
@@ -86,6 +103,7 @@
         <!-- VIP CLUB BEREICH -->
         <section id="vip" class="content-section">
             <div class="section-header">
+                <span class="section-eyebrow">02 — Mitgliedschaft</span>
                 <h2>Soul Sushi VIP Club</h2>
             </div>
             <div class="vip-grid">
@@ -114,13 +132,14 @@
                         <div class="vip-price">150.000 €</div>
                         <ul class="vip-features"><li>Gültig für 2 Monate</li><li>15 % Rabatt auf alle Speisen</li><li>Kostenloses VIP-Menü einmal pro Woche</li><li>Bevorzugte Bedienung</li><li>Exklusive Einladung zu VIP-Events</li></ul>
                     </div>
-                    <button type="button" class="btn-red full-width" style="background: var(--washi); color: var(--ink); border-color: var(--washi);" onclick="openVipApplyModal('Black VIP')">Black Mitglied werden</button>
+                    <button type="button" class="btn-white full-width" onclick="openVipApplyModal('Black VIP')">Black Mitglied werden</button>
                 </div>
             </div>
         </section>
 
         <section id="team" class="content-section">
             <div class="section-header">
+                <span class="section-eyebrow">03 — Menschen</span>
                 <h2>Unser Team</h2>
             </div>
             <div id="teamGridContainer" class="teamlist-cards-grid"></div>
@@ -128,6 +147,7 @@
 
         <section id="jobs" class="content-section">
             <div class="section-header">
+                <span class="section-eyebrow">04 — Karriere</span>
                 <h2>Jobs bei Soul Sushi</h2>
             </div>
             <div id="applyBanner" class="apply-banner closed"></div>
@@ -136,28 +156,60 @@
 
         <section id="about" class="content-section">
             <div class="section-header">
+                <span class="section-eyebrow">05 — Haus</span>
                 <h2>Über Uns</h2>
             </div>
-            <p>Soul Sushi steht für kompromisslose Frische, traditionelles japanisches Handwerk und moderne Eleganz in Köln.</p>
+            <div class="about-grid">
+                <div class="about-main glass">
+                    <p>Soul Sushi steht für kompromisslose Frische, traditionelles japanisches Handwerk und moderne Eleganz in Köln.</p>
+                    <div class="about-cta">
+                        <button type="button" class="btn-red" onclick="openReservationModal()">Tisch reservieren</button>
+                        <a href="#speisekarte" class="btn-nav-outline">Zur Speisekarte</a>
+                    </div>
+                </div>
+                <div class="about-tile glass"><span class="tile-no">01</span><h4>Kompromisslose Frische</h4></div>
+                <div class="about-tile glass"><span class="tile-no">02</span><h4>Japanisches Handwerk</h4></div>
+                <div class="about-tile glass"><span class="tile-no">03</span><h4>Moderne Eleganz</h4></div>
+            </div>
         </section>
     </main>
 
-    <footer class="site-footer"><p>© 2026 Soul Sushi Japanese Kitchen Köln. Alle Rechte vorbehalten.</p></footer>
+    <footer class="site-footer">
+        <div class="footer-panel glass">
+            <div class="footer-brand">
+                <div class="emblem-badge"><span class="emblem-kanji">魂</span></div>
+                <div>
+                    <strong>SOUL SUSHI</strong>
+                    <span>© 2026 Soul Sushi Japanese Kitchen Köln. Alle Rechte vorbehalten.</span>
+                </div>
+            </div>
+            <nav class="footer-links" aria-label="Fußnavigation">
+                <a href="#speisekarte">Speisekarte</a>
+                <a href="#vip">VIP Club</a>
+                <a href="#team">Team</a>
+                <a href="#jobs">Jobs</a>
+                <a href="staff.html">Mitarbeiter</a>
+            </nav>
+            <div id="discordCommunityLink" class="footer-discord">
+                <a id="discordInviteAnchor" class="btn-nav-outline" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">💬 Tritt unserem Discord-Server bei</a>
+            </div>
+        </div>
+    </footer>
 
     <!-- KUNDEN LOGIN / REGISTRIERUNGS MODAL -->
     <div class="modal-backdrop" id="customerAuthModal">
         <div class="modal-box" style="max-width: 420px;">
             <h3 id="authModalTitle">Anmelden</h3>
-            <div id="authErrorMsg" style="color: #c82333; font-size: 12px; margin-bottom: 10px; display: none;"></div>
-            
+            <div id="authErrorMsg" class="auth-error" style="display: none;"></div>
+
             <form id="authForm" onsubmit="handleCustomerAuth(event)">
                 <label class="field-label">BENUTZERNAME</label>
                 <input type="text" id="authUsername" required placeholder="Dein Benutzername">
-                
+
                 <label class="field-label">PASSWORT</label>
                 <input type="password" id="authPassword" required placeholder="••••••••">
 
-                <div class="form-row" style="margin-top: 20px; flex-direction: column; gap: 10px;">
+                <div class="form-row stack">
                     <button type="submit" class="btn-red full-width" id="authSubmitBtn">EINLOGGEN</button>
                     <button type="button" class="btn-nav-outline full-width" onclick="toggleAuthMode()" id="authSwitchBtn">Noch kein Konto? Hier registrieren</button>
                     <button type="button" class="btn-nav-outline full-width" onclick="closeCustomerAuthModal()">Abbrechen</button>
@@ -171,17 +223,17 @@
         <div class="modal-box" style="max-width: 480px;">
             <button type="button" class="profile-close-btn" onclick="closeCustomerAuthModal()" aria-label="Profil schließen" title="Schließen">&times;</button>
             <h3 id="profileUsernameTitle">Willkommen</h3>
-            <div style="background: rgba(241,233,218,.04); padding: 20px; border-radius: 3px; margin-bottom: 20px; border: 1px solid var(--line);">
-                <p style="margin: 0 0 10px 0; font-size: 14px;"><strong>Kundenstatus:</strong> <span id="profileVipBadge" style="color: var(--lantern);">Kein VIP</span></p>
-                <p style="margin: 0 0 10px 0; font-size: 14px;"><strong>Stammkunden-Status:</strong> <span id="profileStammBadge">Nein</span></p>
-                <p style="margin: 0 0 10px 0; font-size: 14px;"><strong>Hausverbot:</strong> <span id="profileHausverbotBadge" style="color: var(--matcha);">Nein</span></p>
-                <p style="margin: 0 0 10px 0; font-size: 14px;"><strong>Dein Rabatt:</strong> <span id="profileDiscount" style="color: var(--matcha);">0 %</span></p>
-                <p id="profileVipUntilRow" style="margin: 0; font-size: 14px; display:none;"><strong>VIP gültig bis:</strong> <span id="profileVipUntil"></span></p>
-                <p id="profileVipNotice" style="margin: 12px 0 0; font-size: 13px; display:none; padding: 10px 12px; border-radius: 3px; border: 1px solid var(--lantern); color: var(--lantern);"></p>
+            <div class="profile-card">
+                <p><strong>Kundenstatus:</strong> <span id="profileVipBadge" style="color: var(--lantern);">Kein VIP</span></p>
+                <p><strong>Stammkunden-Status:</strong> <span id="profileStammBadge">Nein</span></p>
+                <p><strong>Hausverbot:</strong> <span id="profileHausverbotBadge" style="color: var(--matcha);">Nein</span></p>
+                <p><strong>Dein Rabatt:</strong> <span id="profileDiscount" style="color: var(--matcha);">0 %</span></p>
+                <p id="profileVipUntilRow" style="display:none;"><strong>VIP gültig bis:</strong> <span id="profileVipUntil"></span></p>
+                <p id="profileVipNotice" class="profile-notice" style="display:none;"></p>
             </div>
-            <div style="margin-bottom: 20px;">
-                <p style="margin: 0 0 10px 0; font-size: 14px;"><strong>Deine Termine</strong></p>
-                <div id="profileAppointments" style="max-height: 200px; overflow-y: auto;"></div>
+            <div class="profile-appts">
+                <p><strong>Deine Termine</strong></p>
+                <div id="profileAppointments"></div>
             </div>
             <button type="button" class="btn-red full-width" onclick="customerLogout()">ABMELDEN</button>
         </div>
@@ -191,7 +243,7 @@
     <div class="modal-backdrop" id="vipApplyModal">
         <div class="modal-box" style="max-width: 420px;">
             <h3 id="vipApplyTitle">VIP Mitglied werden</h3>
-            <p style="font-size: 13px; color: #ccc; margin-bottom: 15px;">Bitte gib deine Handynummer an, damit unsere Leitungsebene deinen Antrag bearbeiten kann.</p>
+            <p class="modal-lead">Bitte gib deine Handynummer an, damit unsere Leitungsebene deinen Antrag bearbeiten kann.</p>
             <form onsubmit="submitVipApplication(event)">
                 <input type="hidden" id="vipApplyTier">
                 <label class="field-label">HANDYNUMMER</label>
@@ -261,9 +313,9 @@
     <div class="modal-backdrop" id="cartModal">
         <div class="modal-box">
             <h3>Warenkorb</h3>
-            <div id="cartItemsList" style="margin: 15px 0; max-height: 250px; overflow-y: auto;"></div>
+            <div id="cartItemsList" class="cart-list"></div>
             <div class="cart-total-row"><span>Gesamtsumme:</span><strong id="cartModalTotal">0,00 €</strong></div>
-            <h4 style="margin:22px 0 4px;">Lieferdaten</h4>
+            <h4 class="cart-sub">Lieferdaten</h4>
             <label class="field-label">NAME</label>
             <input type="text" id="orderName" required maxlength="60" placeholder="Vor- und Nachname" autocomplete="name">
             <label class="field-label">PLZ</label>
@@ -280,9 +332,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <div id="discordCommunityLink" style="text-align:center;padding:18px 12px;background:#07080d;color:var(--washi);">
-        <a id="discordInviteAnchor" href="#" target="_blank" rel="noopener noreferrer" style="display:none;color:var(--lantern);font-weight:700;text-decoration:none;">💬 Tritt unserem Discord-Server bei</a>
-    </div>
     <script src="config.js"></script>
     <script src="api.js"></script>
     <script src="floorplan.js"></script>

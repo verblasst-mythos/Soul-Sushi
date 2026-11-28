@@ -1,0 +1,90 @@
+/* ==========================================================
+   Soul Sushi – Mitarbeiterbereich im Glas-Design
+   Lädt NACH style.css und glass.css. Nur Optik, keine Logik.
+   ========================================================== */
+body.staff-page-body { background: transparent; }
+
+/* Login */
+.staff-login-screen { background: none; }
+.login-card {
+  max-width: 440px; padding: 38px 34px; border-radius: 32px; border: 1px solid var(--glass-border);
+  background: var(--glass-strong); box-shadow: var(--shadow-lg), var(--glass-hi);
+  backdrop-filter: blur(32px) saturate(1.7); -webkit-backdrop-filter: blur(32px) saturate(1.7);
+}
+.login-card .emblem-badge { margin: 0 auto 18px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #ff8a78, var(--red-deep) 58%, #8c1f16); box-shadow: 0 0 0 3px rgba(255,90,71,.18), 0 8px 24px rgba(255,90,71,.4), inset 0 1px 0 rgba(255,255,255,.4); }
+.emblem-inner { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.1; }
+.emblem-kanji { font-family: var(--font-display); color: #fff; font-weight: 700; }
+.emblem-name { margin-top: 3px; font-weight: 800; letter-spacing: .12em; color: #fff; }
+.eyebrow-red { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.back-home-link { color: var(--mist); transition: color .2s; }
+.back-home-link:hover { color: var(--gold); }
+.demo-pins-box { border-radius: var(--r-m); background: rgba(8,10,22,.38); border-color: var(--glass-border-soft); }
+
+/* Kopfzeile */
+.workspace-header {
+  position: sticky; top: 12px; z-index: 50; width: min(1500px, calc(100% - 28px)); margin: 12px auto 0; padding: 14px 22px;
+  border: 1px solid var(--glass-border); border-radius: var(--r-l);
+  background: linear-gradient(150deg, rgba(34,36,58,.78), rgba(16,18,32,.70)); box-shadow: var(--shadow), var(--glass-hi);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+}
+.portal-badge { padding: 6px 12px; border-radius: 999px; font-size: 11px; letter-spacing: .12em; background: linear-gradient(135deg, #ff6f5b, #d8392c); box-shadow: 0 6px 18px -6px rgba(255,90,71,.8), inset 0 1px 0 rgba(255,255,255,.35); }
+.ws-brand h2 { font-family: var(--font-display); font-weight: 700; }
+.ws-brand p { color: var(--mist); }
+.ws-tab, .admin-subtab {
+  padding: 9px 16px; border-radius: 999px; font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--mist); cursor: pointer;
+  background: var(--glass-flat); border: 1px solid var(--glass-border-soft); transition: background .25s, color .25s, border-color .25s, transform .3s var(--ease);
+}
+.ws-tab:hover, .admin-subtab:hover { color: #fff; border-color: rgba(245,199,126,.6); transform: translateY(-1px); }
+.ws-tab.active { color: #12141f; background: rgba(255,255,255,.92); border-color: #fff; box-shadow: 0 8px 22px -8px rgba(255,255,255,.5); }
+.admin-subtab.active { color: #fff; background: linear-gradient(135deg, #ff6f5b, #d8392c); border-color: rgba(255,255,255,.3); box-shadow: 0 8px 22px -8px rgba(255,90,71,.7); }
+.workspace-main { padding: 28px 14px 60px; }
+
+/* Glas-Karten */
+.clock-hero-box, .kpi-card, .staff-card, .admin-banner, .admin-card, .list-item-card, .order-ticket, .pos-btn, .pos-ticket,
+.rs-board, .rs-card, .team-member-card, .nj-item, .nj-switch {
+  background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--r-m);
+  box-shadow: var(--shadow), var(--glass-hi); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+}
+.clock-hero-box, .admin-banner { border-radius: var(--r-l); }
+.admin-banner { border-color: rgba(255,90,71,.5); background: linear-gradient(150deg, rgba(255,90,71,.24), rgba(255,255,255,.04)); }
+.kpi-card:hover, .staff-card:hover, .pos-btn:hover { border-color: rgba(255,255,255,.32); transform: translateY(-2px); }
+.pos-btn { color: var(--text); font-family: var(--font-body); }
+.order-ticket { border-top: 3px solid var(--red); }
+.order-ticket.done { border-top-color: var(--jade); }
+.kpi-card strong, .clock-hero-box h3, .admin-banner h3, .section-header-row h3, .team-member-info h4 { font-family: var(--font-display); font-weight: 700; }
+.kpi-card small { color: var(--dim); }
+.section-header-row { border-bottom-color: var(--glass-border-soft); }
+.role-pill { padding: 6px 14px; border-radius: 999px; background: linear-gradient(135deg, #ffd9a0, var(--gold)); color: #1b1408; }
+
+/* Innere, vertiefte Flächen */
+.rs-map, .rs-stats div, .rs-occ, .nj-item, .nj-switch, .demo-pins-box { background: rgba(8,10,22,.42); border: 1px solid var(--glass-border-soft); box-shadow: none; }
+.rs-map { border-radius: var(--r-m); }
+.rs-occ:hover, .rs-occ.active, .rs-card.active { border-color: rgba(245,199,126,.7); background: rgba(245,199,126,.1); }
+.nj-item { border-radius: 16px; }
+.nj-icon { border-color: var(--glass-border); background: var(--glass-flat); color: var(--text); }
+.nj-icon:hover { border-color: var(--gold); background: rgba(245,199,126,.12); }
+.nj-icon.danger:hover { border-color: var(--red); background: rgba(255,90,71,.16); }
+.nj-slider { background: rgba(255,255,255,.16); }
+.nj-switch input:checked + .nj-slider { background: var(--red-deep); }
+.nj-pill.open { color: var(--jade); }
+.team-avatar-wrap { background: rgba(8,10,22,.5); }
+.team-duty-pill { border-radius: 999px; background: rgba(10,12,26,.55); border: 1px solid var(--glass-border); backdrop-filter: blur(12px); }
+.team-role-tag { border-radius: 999px; }
+
+/* Felder innerhalb der Verwaltung */
+.admin-card input, .admin-card select, .admin-card textarea, .rs-side select { background: rgba(8,10,22,.48); border: 1px solid var(--glass-border); border-radius: 14px; color: var(--text); }
+.admin-card input:focus, .admin-card select:focus, .admin-card textarea:focus { border-color: rgba(245,199,126,.85); box-shadow: 0 0 0 4px rgba(245,199,126,.16); }
+.admin-card input[type="checkbox"] { box-shadow: none; }
+.field-label { text-transform: none; letter-spacing: .02em; font-size: 13px; color: var(--mist); }
+.nj-actions .btn-nav-outline, .rs-card-actions .btn-nav-outline { color: var(--text); background: var(--glass-flat); border: 1px solid var(--glass-border); }
+
+/* Raumplan der Reservierungen */
+.rs-legend i { border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.1); }
+.rs-legend i.red { background: var(--red-deep); border-color: #ffd2cc; }
+.rs-legend i.gold { background: var(--gold); border-color: #fff; }
+.rs-details { color: #dcd8e2; }
+
+@media (max-width: 980px) {
+  .workspace-header { position: static; padding: 14px 16px; }
+  .workspace-main { padding: 20px 12px 50px; }
+}
