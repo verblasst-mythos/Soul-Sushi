@@ -88,3 +88,16 @@ body.staff-page-body { background: transparent; }
   .workspace-header { position: static; padding: 14px 16px; }
   .workspace-main { padding: 20px 12px 50px; }
 }
+
+/* Feinschliff Mitarbeiterbereich */
+.ws-panel.active, .admin-subpanel.active { animation: cardIn .5s var(--ease) both; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(14px); } }
+.ws-nav { overflow-x: auto; scrollbar-width: none; }
+.ws-nav::-webkit-scrollbar { display: none; }
+.ws-tab { flex: none; }
+.login-card { animation: popIn .7s var(--ease) both; }
+.login-card h1 { font-family: var(--font-display); font-weight: 700; }
+.kpi-card { position: relative; overflow: hidden; }
+.kpi-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, var(--red), var(--gold)); opacity: .7; }
+.pos-btn:hover { background: linear-gradient(150deg, rgba(255,255,255,.18), rgba(255,255,255,.06)); }
+.modal-box h3::after { content: ''; display: block; width: 44px; height: 3px; margin-top: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--red), var(--gold)); }

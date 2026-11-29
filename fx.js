@@ -152,3 +152,102 @@
     });
   });
 })();
+
+
+/* Spotlight auf Karten (Event-Delegation, auch für nachgeladene Karten) */
+(function () {
+  var sel = '.dish-card, .team-card, .news-card, .job-card, .vip-card';
+  document.addEventListener('pointermove', function (e) {
+    var el = e.target.closest && e.target.closest(sel);
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+})();
+
+/* Aktiven Menüpunkt beim Scrollen hervorheben */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var links = {};
+  document.querySelectorAll('.main-nav a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      Object.keys(links).forEach(function (k) { links[k].classList.toggle('current', k === en.target.id); });
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  Object.keys(links).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+})();
+
+/* Warenkorb-Zähler "hüpft" bei Änderung */
+(function () {
+  var c = document.getElementById('cartCount');
+  if (!c) return;
+  new MutationObserver(function () {
+    c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+  }).observe(c, { childList: true, characterData: true, subtree: true });
+})();
+
+/* ===== WOW-Effekte: Fortschrittsbalken, Cursor-Licht, Parallax, 3D-Tilt ===== */
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Lesefortschritt oben
+  var bar = document.createElement('div');
+  bar.className = 'scroll-progress';
+  document.body.appendChild(bar);
+  function prog() {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')';
+  }
+  addEventListener('scroll', prog, { passive: true }); prog();
+
+  if (reduce || !fine) return;
+
+  // Weiches Licht, das dem Mauszeiger folgt
+  var glow = document.createElement('div');
+  glow.className = 'cursor-glow';
+  document.body.appendChild(glow);
+  var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+  function loop() {
+    cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+    glow.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0)';
+    raf = (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5) ? requestAnimationFrame(loop) : null;
+  }
+  addEventListener('pointermove', function (e) {
+    tx = e.clientX; ty = e.clientY; glow.classList.add('on');
+    if (!raf) raf = requestAnimationFrame(loop);
+  }, { passive: true });
+  document.addEventListener('pointerleave', function () { glow.classList.remove('on'); });
+
+  // Hero-Parallax
+  var stage = document.getElementById('heroStage');
+  if (stage) {
+    stage.addEventListener('pointermove', function (e) {
+      var r = stage.getBoundingClientRect();
+      stage.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      stage.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    }, { passive: true });
+    stage.addEventListener('pointerleave', function () { stage.style.setProperty('--px', 0); stage.style.setProperty('--py', 0); });
+    stage.querySelectorAll('.hero-chip').forEach(function (c) { if (c.dataset.d) c.style.setProperty('--d', c.dataset.d); });
+  }
+
+  // 3D-Tilt auf Karten (Event-Delegation, auch für nachgeladene Karten)
+  var sel = '.dish-card, .vip-card, .team-card, .about-tile';
+  document.addEventListener('pointermove', function (e) {
+    var el = e.target.closest && e.target.closest(sel);
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--ry', ((x - 0.5) * 9).toFixed(2) + 'deg');
+    el.style.setProperty('--rx', ((0.5 - y) * 9).toFixed(2) + 'deg');
+  }, { passive: true });
+  document.addEventListener('pointerout', function (e) {
+    var el = e.target.closest && e.target.closest(sel);
+    if (!el) return;
+    if (e.relatedTarget && el.contains(e.relatedTarget)) return;
+    el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
+  });
+})();

@@ -48,13 +48,14 @@
 
     <!-- HERO -->
     <section class="hero-section" id="top">
-        <div class="hero-stage">
+        <div class="hero-stage" id="heroStage">
+            <div class="hero-bg" aria-hidden="true"></div>
             <div class="hero-kanji" aria-hidden="true">魂</div>
             <div id="embers" aria-hidden="true"></div>
 
             <div class="hero-content">
                 <span class="eyebrow-red">Sushi Bar in Köln, PLZ 7000</span>
-                <h2 class="hero-title">Handwerk, <br><em>das man schmeckt.</em></h2>
+                <h2 class="hero-title"><span class="line">Handwerk,</span><span class="line">das man</span><span class="line"><em>schmeckt.</em></span></h2>
                 <p class="hero-desc">Frischer Fisch, gereifter Reis und Meisterarbeit von Hand — gegründet aus Leidenschaft zur japanischen Küche, direkt in Köln.</p>
                 <div class="hero-buttons">
                     <button type="button" class="btn-red" onclick="openReservationModal()">Tisch reservieren</button>
@@ -62,26 +63,42 @@
                 </div>
             </div>
 
-            <aside class="hero-right-box glass">
-                <span class="hero-card-tag">Köln · PLZ 7000</span>
-                <h3>Dein Hotspot <br>in Köln.</h3>
-                <p>Erlebe exzellentes Sushi und japanische Gastfreundschaft im Herzen von Köln (PLZ 7000).</p>
-                <div class="hero-stats">
-                    <div class="stat"><small>Status</small><b><span class="status-dot-green"></span><span id="heroStatusSpan">GEÖFFNET</span></b></div>
-                    <div class="stat"><small>Team</small><b id="heroActiveStaff">1 im Dienst</b></div>
-                    <div class="stat"><small>Auslastung</small><b id="heroWorkload">Niedrig</b></div>
+            <div class="hero-side">
+                <div class="hero-floaters">
+                <div class="hero-seal" aria-hidden="true">
+                    <svg viewBox="0 0 200 200">
+                        <defs><path id="sealPath" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
+                        <g class="seal-ring"><text font-size="13.5" font-weight="700" letter-spacing="2"><textPath href="#sealPath" textLength="498" lengthAdjust="spacing">FRISCHER FISCH ✦ GEREIFTER REIS ✦ HANDWERK ✦ KÖLN ✦ </textPath></text></g>
+                        <text x="100" y="124" text-anchor="middle" font-size="64" font-weight="700" class="seal-kanji">魂</text>
+                    </svg>
                 </div>
-                <button type="button" class="btn-red full-width" onclick="openReservationModal()">Tisch in Köln sichern</button>
-            </aside>
-        </div>
+                <span class="hero-chip glass chip-1" data-d="22">🐟 Frischer Fisch</span>
+                <span class="hero-chip glass chip-2" data-d="-16">🍚 Gereifter Reis</span>
+                <span class="hero-chip glass chip-3" data-d="28">🔪 Meisterhand</span>
+                </div>
 
-        <ul class="feature-strip">
-            <li class="glass"><span>🐟</span> Frischer Fisch</li>
-            <li class="glass"><span>🍚</span> Gereifter Reis</li>
-            <li class="glass"><span>🔪</span> Handwerk von Meisterhand</li>
-            <li class="glass"><span>📍</span> Köln · PLZ 7000</li>
-        </ul>
+                <aside class="hero-right-box glass">
+                    <span class="hero-card-tag">Köln · PLZ 7000</span>
+                    <h3>Dein Hotspot <br>in Köln.</h3>
+                    <p>Erlebe exzellentes Sushi und japanische Gastfreundschaft im Herzen von Köln (PLZ 7000).</p>
+                    <div class="hero-stats">
+                        <div class="stat"><small>Status</small><b><span class="status-dot-green"></span><span id="heroStatusSpan">GEÖFFNET</span></b></div>
+                        <div class="stat"><small>Team</small><b id="heroActiveStaff">1 im Dienst</b></div>
+                        <div class="stat"><small>Auslastung</small><b id="heroWorkload">Niedrig</b></div>
+                    </div>
+                    <button type="button" class="btn-red full-width" onclick="openReservationModal()">Tisch in Köln sichern</button>
+                </aside>
+            </div>
+            <div class="scroll-cue" aria-hidden="true"><span></span></div>
+        </div>
     </section>
+
+    <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+            <span>Frischer Fisch</span><i>✦</i><span class="fill">Gereifter Reis</span><i>✦</i><span>Handwerk von Meisterhand</span><i>✦</i><span class="fill">Soul Sushi</span><i>✦</i><span>Köln</span><i>✦</i>
+            <span>Frischer Fisch</span><i>✦</i><span class="fill">Gereifter Reis</span><i>✦</i><span>Handwerk von Meisterhand</span><i>✦</i><span class="fill">Soul Sushi</span><i>✦</i><span>Köln</span><i>✦</i>
+        </div>
+    </div>
 
     <main>
         <section id="news" class="content-section" hidden>
@@ -93,7 +110,7 @@
         </section>
 
         <section id="speisekarte" class="content-section">
-            <div class="section-header">
+            <div class="section-header" data-no="01">
                 <span class="section-eyebrow">01 — Menü</span>
                 <h2>Speisekarte & Menü</h2>
             </div>
@@ -103,13 +120,14 @@
 
         <!-- VIP CLUB BEREICH -->
         <section id="vip" class="content-section">
-            <div class="section-header">
+            <div class="section-header" data-no="02">
                 <span class="section-eyebrow">02 — Mitgliedschaft</span>
                 <h2>Soul Sushi VIP Club</h2>
             </div>
             <div class="vip-grid">
                 <div class="vip-card silver">
-                    <div>
+                    <div class="vip-face"><span class="vip-chip" aria-hidden="true"></span><span class="vip-brand">魂 SOUL</span></div>
+                    <div class="vip-body">
                         <span class="vip-tier-label">Stufe 1</span>
                         <h3>Silver VIP</h3>
                         <div class="vip-price">65.000 €</div>
@@ -118,7 +136,8 @@
                     <button type="button" class="btn-white full-width" onclick="openVipApplyModal('Silver VIP')">Silver Mitglied werden</button>
                 </div>
                 <div class="vip-card gold">
-                    <div>
+                    <div class="vip-face"><span class="vip-chip" aria-hidden="true"></span><span class="vip-brand">魂 SOUL</span></div>
+                    <div class="vip-body">
                         <span class="vip-tier-label">Stufe 2</span>
                         <h3>Gold VIP</h3>
                         <div class="vip-price">95.000 €</div>
@@ -127,7 +146,8 @@
                     <button type="button" class="btn-red full-width" onclick="openVipApplyModal('Gold VIP')">Gold Mitglied werden</button>
                 </div>
                 <div class="vip-card black">
-                    <div>
+                    <div class="vip-face"><span class="vip-chip" aria-hidden="true"></span><span class="vip-brand">魂 SOUL</span></div>
+                    <div class="vip-body">
                         <span class="vip-tier-label">Höchste Stufe</span>
                         <h3>Black VIP</h3>
                         <div class="vip-price">150.000 €</div>
@@ -139,7 +159,7 @@
         </section>
 
         <section id="team" class="content-section">
-            <div class="section-header">
+            <div class="section-header" data-no="03">
                 <span class="section-eyebrow">03 — Menschen</span>
                 <h2>Unser Team</h2>
             </div>
@@ -147,7 +167,7 @@
         </section>
 
         <section id="jobs" class="content-section">
-            <div class="section-header">
+            <div class="section-header" data-no="04">
                 <span class="section-eyebrow">04 — Karriere</span>
                 <h2>Jobs bei Soul Sushi</h2>
             </div>
@@ -156,7 +176,7 @@
         </section>
 
         <section id="about" class="content-section">
-            <div class="section-header">
+            <div class="section-header" data-no="05">
                 <span class="section-eyebrow">05 — Haus</span>
                 <h2>Über Uns</h2>
             </div>
@@ -201,6 +221,7 @@
                 <a id="discordInviteAnchor" class="btn-nav-outline" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">💬 Tritt unserem Discord-Server bei</a>
             </div>
         </div>
+        <div class="footer-mega" aria-hidden="true">SOUL SUSHI</div>
     </footer>
 
     <!-- KUNDEN LOGIN / REGISTRIERUNGS MODAL -->
