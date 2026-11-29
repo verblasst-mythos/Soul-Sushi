@@ -242,7 +242,7 @@ select option { background: #151728; color: var(--text); }
 .fp-legend i.taken { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25); }
 .fp-legend i.small { opacity: .45; }
 .fp-table[data-id^="B"] .fp-id { font-size: 8px; }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .fp-sel .fp-top { animation: fpPop .35s var(--ease); }
   @keyframes fpPop { 50% { filter: drop-shadow(0 0 8px rgba(255,90,71,.85)); } }
 }
@@ -250,10 +250,7 @@ select option { background: #151728; color: var(--text); }
 /* ---------- Scrollbars ---------- */
 * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  html { scroll-behavior: auto; }
-}
+/* Animationen bleiben bewusst immer aktiv (Wunsch: Logo/Banner sollen sich bewegen) */
 @media (max-width: 560px) { .modal-box { padding: 26px 20px; } .form-row { flex-wrap: wrap; } }
 
 .btn-red:hover { background: linear-gradient(135deg, #ff8270, #e8483a); }

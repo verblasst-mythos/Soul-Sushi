@@ -69,7 +69,7 @@ p { text-wrap: pretty; }
 .hero-seal { position: absolute; top: 0; right: 0; width: 158px; height: 158px; translate: calc(var(--px) * 18px) calc(var(--py) * 18px); transition: translate .4s ease-out; border-radius: 50%; background: rgba(10,12,26,.45); border: 1px solid var(--glass-border); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow), var(--glass-hi); }
 .hero-seal svg { width: 100%; height: 100%; overflow: visible; }
 .hero-seal text { fill: var(--text); font-family: var(--font-body); }
-.seal-ring { transform-origin: 100px 100px; animation: spin 26s linear infinite; }
+.seal-ring { transform-box: view-box; transform-origin: 100px 100px; animation: spin 26s linear infinite; }
 .seal-kanji { fill: var(--red) !important; font-family: var(--font-display) !important; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .hero-chip { position: absolute; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; translate: calc(var(--px) * var(--d, 20) * 1px) calc(var(--py) * var(--d, 20) * 1px); transition: translate .4s ease-out; animation: floaty 7s ease-in-out infinite; }
@@ -91,7 +91,7 @@ p { text-wrap: pretty; }
 .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: #fff; animation: cue 1.8s ease-in-out infinite; }
 @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 80%,100% { transform: translateY(14px); opacity: 0; } }
 
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .hero-content > *, .hero-title .line, .hero-side > * { animation-name: enter; animation-duration: 1.1s; animation-timing-function: var(--ease); animation-fill-mode: backwards; }
   .hero-content > :nth-child(1) { animation-delay: .1s; } .hero-title .line:nth-child(1) { animation-delay: .25s; } .hero-title .line:nth-child(2) { animation-delay: .4s; } .hero-title .line:nth-child(3) { animation-delay: .55s; }
   .hero-content > :nth-child(3) { animation-delay: .75s; } .hero-content > :nth-child(4) { animation-delay: .87s; }
@@ -251,7 +251,7 @@ p { text-wrap: pretty; }
 
 /* Scroll-Einblendung */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media all {
     .section-header, .vip-card, .about-main, .about-photo, .about-tile, .apply-banner, .footer-panel { animation: revealUp linear backwards; animation-timeline: view(); animation-range: entry 0% entry 40%; }
     @keyframes revealUp { from { opacity: 0; translate: 0 40px; filter: blur(5px); } }
   }
@@ -306,3 +306,10 @@ p { text-wrap: pretty; }
   .vip-card { padding: 20px 18px 22px; } .footer-panel { padding: 22px; }
 }
 @media (hover: none) { .dish-card, .vip-card, .team-card, .about-tile { --rx: 0deg !important; --ry: 0deg !important; } }
+
+/* Logo oben links: rotierender Lichtring */
+.emblem-badge { position: relative; }
+.emblem-badge::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--ang), transparent 0 45%, var(--gold) 70%, var(--red) 90%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude; animation: ring 3.5s linear infinite; }

@@ -7,7 +7,7 @@
     onScroll();
   }
   var box = document.getElementById('embers');
-  if (!box || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if (!box) return;
   for (var i = 0; i < 16; i++) {
     var e = document.createElement('span');
     e.className = 'ember';
@@ -204,7 +204,7 @@
   }
   addEventListener('scroll', prog, { passive: true }); prog();
 
-  if (reduce || !fine) return;
+  if (!fine) return;
 
   // Weiches Licht, das dem Mauszeiger folgt
   var glow = document.createElement('div');
