@@ -64,7 +64,23 @@
   });
 
   route('POST', '/api/customer/register', async b => wrap(await rpc('api_customer_register', { p_username: b.username, p_password: b.password })));
-  route('POST', '/api/customer/login', async b => wrap(await rpc('api_customer_login', { p_username: b.username, p_password: b.password })));
+  // Ehren-VIP (nur von Mitarbeitern vergeben): Rabatt und Anzeige beim Login ergänzen
+  async function addSpecialVip(d, b) {
+    try {
+      if (!d || d.error || !d.customer) return;
+      const sv = await rpc('api_special_vip_state', { p_username: b.username, p_password: b.password });
+      if (!sv || !sv.active) return;
+      const c = d.customer;
+      c.specialVip = sv;
+      c.discount = Math.max(Number(c.discount) || 0, Number(sv.discount) || 0);
+      if (!c.vipStatus || c.vipStatus === 'Kein') { c.vipStatus = sv.tier; if (sv.expiresAt) c.vipUntil = sv.expiresAt; }
+    } catch (e) { /* SQL noch nicht eingespielt: normales Verhalten */ }
+  }
+  route('POST', '/api/customer/login', async b => {
+    const d = await rpc('api_customer_login', { p_username: b.username, p_password: b.password });
+    await addSpecialVip(d, b);
+    return wrap(d);
+  });
   route('POST', '/api/vip/apply', async b => wrap(await rpc('api_vip_apply', { p_username: b.username, p_phone: b.phone, p_tier: b.tier })));
 
   // Termine (Kunde: anfragen / eigene ansehen)
@@ -121,6 +137,19 @@
     const token = getToken();
     if (!token) return out({ error: 'Nicht angemeldet' }, 401);
     return wrap(await rpc('api_staff_advent_redeem', { p_token: token, p_id: Number(b.id), p_redeemed: !!b.redeemed }));
+  });
+
+  route('POST', '/api/staff/svip', async () => {
+    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
+    return wrap(await rpc('api_staff_special_vip', { p_token: token }));
+  });
+  route('POST', '/api/staff/svip/grant', async b => {
+    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
+    return wrap(await rpc('api_staff_special_vip_grant', { p_token: token, p_username: b.username, p_tier: b.tier, p_discount: Number(b.discount), p_days: Number(b.days) || 0, p_by: b.by || '' }));
+  });
+  route('POST', '/api/staff/svip/revoke', async b => {
+    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
+    return wrap(await rpc('api_staff_special_vip_revoke', { p_token: token, p_id: Number(b.id) }));
   });
 
   window.fetch = function (input, init) {

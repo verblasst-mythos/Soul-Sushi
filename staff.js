@@ -215,6 +215,7 @@ function switchWorkspaceTab(tabId, btn) {
     if (btn) btn.classList.add('active');
 
     if (tabId === 'advent') loadAdventStaff();
+    if (tabId === 'svip') loadSvip();
 
     const target = document.getElementById(`panel-${tabId}`);
 
@@ -1998,7 +1999,7 @@ function renderAdventStaff() {
             <div>
                 <strong>${escHtml(c.username)}</strong> · Türchen ${c.day}
                 <div style="color:#f5c77e;">${escHtml(c.title)}</div>
-                ${/VIP/.test(c.title) && !c.redeemedAt ? '<div class="muted-small" style="color:#f5c77e;">👑 Leitung: Silber VIP im Kundenkonto eintragen und nach 7 Tagen wieder entfernen.</div>' : ''}
+                ${/VIP/.test(c.title) && !c.redeemedAt ? '<div class="muted-small" style="color:#f5c77e;">👑 Im Tab „Ehren-VIP“: Stufe „Silber VIP“, 7 Tage eintragen (endet automatisch).</div>' : ''}
                 <div class="muted-small">Code <strong>${escHtml(c.code)}</strong> · geöffnet ${new Date(c.openedAt).toLocaleString('de-DE')}${c.redeemedAt ? ' · eingelöst ' + new Date(c.redeemedAt).toLocaleString('de-DE') : ''}</div>
             </div>
             <button type="button" class="${c.redeemedAt ? 'btn-nav-outline' : 'btn-red'}" onclick="redeemAdvent(${Number(c.id)}, ${c.redeemedAt ? 'false' : 'true'})">${c.redeemedAt ? 'Zurücknehmen' : 'Einlösen'}</button>
@@ -2019,5 +2020,79 @@ async function redeemAdvent(id, redeemed) {
         if (!res.ok) throw new Error(data.error || 'Fehler');
         showToast(redeemed ? '✅ Gewinn eingelöst' : '↩️ Einlösung zurückgenommen');
         loadAdventStaff();
+    } catch (err) { showToast('❌ ' + err.message); }
+}
+
+
+// ===== Ehren-VIP: nur Mitarbeiter vergeben (nicht käuflich) =====
+let svipData = [];
+
+function svipPreset() {
+    const silver = document.getElementById('svipTier').value === 'Silber VIP';
+    document.getElementById('svipDiscount').value = silver ? 5 : 15;
+    document.getElementById('svipDays').value = silver ? '7' : '0';
+}
+
+async function loadSvip() {
+    const dl = document.getElementById('svipCustomers');
+    if (dl) dl.innerHTML = (appState.customers || []).map(c => `<option value="${escHtml(c.username)}"></option>`).join('');
+    const box = document.getElementById('svipList');
+    if (box) box.innerHTML = '<p style="color:#888;">Lade …</p>';
+    try {
+        const res = await fetch('/api/staff/svip', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Fehler');
+        svipData = data.grants || [];
+        renderSvip();
+    } catch (err) {
+        if (box) box.innerHTML = '<p style="color:#e8574a;">' + escHtml(err.message) + '<br>Wurde supabase_special_vip.sql schon ausgeführt?</p>';
+    }
+}
+
+function renderSvip() {
+    const box = document.getElementById('svipList');
+    if (!box) return;
+    box.innerHTML = svipData.length ? svipData.map(g => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);${g.active ? '' : 'opacity:.55;'}">
+            <div>
+                <strong>${escHtml(g.username)}</strong> · ${escHtml(g.tier)} · ${Number(g.discount)} %
+                <div class="muted-small">${g.active ? '✅ aktiv' : (g.revokedAt ? '⛔ entzogen' : '⌛ abgelaufen')} · vergeben von ${escHtml(g.grantedBy || '–')} am ${new Date(g.grantedAt).toLocaleDateString('de-DE')} · ${g.expiresAt ? 'bis ' + new Date(g.expiresAt).toLocaleDateString('de-DE') : 'unbefristet'}</div>
+            </div>
+            ${g.active ? `<button type="button" class="btn-nav-outline" onclick="revokeSvip(${Number(g.id)})">Entziehen</button>` : ''}
+        </div>`).join('') : '<p style="color:#888;">Noch kein Ehren-VIP vergeben.</p>';
+}
+
+async function grantSvip() {
+    const typed = document.getElementById('svipUser').value.trim();
+    if (!typed) return showToast('Bitte einen Kunden angeben');
+    const known = (appState.customers || []).find(c => String(c.username).toLowerCase() === typed.toLowerCase());
+    if (!known) return showToast('❌ Kein Kunde mit diesem Namen gefunden');
+    try {
+        const res = await fetch('/api/staff/svip/grant', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: known.username,
+                tier: document.getElementById('svipTier').value,
+                discount: document.getElementById('svipDiscount').value,
+                days: document.getElementById('svipDays').value,
+                by: currentUser ? currentUser.name : ''
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Fehler');
+        document.getElementById('svipUser').value = '';
+        showToast('👑 VIP an ' + known.username + ' vergeben');
+        loadSvip();
+    } catch (err) { showToast('❌ ' + err.message); }
+}
+
+async function revokeSvip(id) {
+    if (!await showActionConfirm('VIP entziehen?', 'Der Kunde verliert dieses VIP sofort.', 'Entziehen')) return;
+    try {
+        const res = await fetch('/api/staff/svip/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Fehler');
+        showToast('↩️ VIP entzogen');
+        loadSvip();
     } catch (err) { showToast('❌ ' + err.message); }
 }

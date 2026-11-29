@@ -49,6 +49,7 @@
                 <button type="button" class="ws-tab" id="tabBtnKitchen" onclick="switchWorkspaceTab('kitchen', this)">🔥 Live-Küche</button>
                 <button type="button" class="ws-tab" id="tabBtnPos" onclick="switchWorkspaceTab('pos', this)">💳 Kasse</button>
                 <button type="button" class="ws-tab" id="tabBtnAdvent" onclick="switchWorkspaceTab('advent', this)">🎁 Adventskalender</button>
+                <button type="button" class="ws-tab" id="tabBtnSvip" onclick="switchWorkspaceTab('svip', this)">👑 Ehren-VIP</button>
                 <button type="button" class="ws-tab" id="tabBtnRes" onclick="switchWorkspaceTab('res', this)">📅 Reservierungen</button>
             </nav>
             <div class="ws-actions">
@@ -285,6 +286,27 @@
                 <input type="text" id="adventSearch" placeholder="Suche nach Kunde oder Code …" oninput="renderAdventStaff()" style="margin:10px 0;">
                 <div id="adventStaffClaims" class="admin-scroll-list"></div>
                 <details style="margin-top:18px;"><summary class="muted-small" style="cursor:pointer;">Alle 24 Gewinne anzeigen</summary><div id="adventStaffPrizes" class="admin-scroll-list"></div></details>
+            </section>
+
+            <section id="panel-svip" class="ws-panel">
+                <div class="section-header-row"><h3>👑 Ehren-VIP vergeben</h3><button type="button" class="btn-nav-outline" onclick="loadSvip()">Aktualisieren</button></div>
+                <p class="muted-small">Dieses VIP ist nicht käuflich und nicht beantragbar – nur Mitarbeiter können es hier einem Kunden geben (oder wieder entziehen).</p>
+                <div class="admin-card" style="margin:12px 0;">
+                    <label class="field-label" for="svipUser">Kunde (Benutzername)</label>
+                    <input type="text" id="svipUser" list="svipCustomers" placeholder="Name eingeben …" autocomplete="off">
+                    <datalist id="svipCustomers"></datalist>
+                    <label class="field-label" for="svipTier" style="margin-top:10px;">Stufe</label>
+                    <select id="svipTier" onchange="svipPreset()">
+                        <option value="Soul Legend VIP">Soul Legend VIP (Ehren-VIP)</option>
+                        <option value="Silber VIP">Silber VIP (z. B. Adventskalender, 1 Woche)</option>
+                    </select>
+                    <label class="field-label" for="svipDays" style="margin-top:10px;">Dauer</label>
+                    <select id="svipDays"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option><option value="0">Unbefristet</option></select>
+                    <label class="field-label" for="svipDiscount" style="margin-top:10px;">Rabatt in %</label>
+                    <input type="number" id="svipDiscount" min="0" max="50" value="15">
+                    <button type="button" class="btn-red full-width" style="margin-top:14px;" onclick="grantSvip()">VIP vergeben</button>
+                </div>
+                <div id="svipList" class="admin-scroll-list"></div>
             </section>
 
             <section id="panel-kitchen" class="ws-panel">

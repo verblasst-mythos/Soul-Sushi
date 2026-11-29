@@ -313,3 +313,7 @@ p { text-wrap: pretty; }
   background: conic-gradient(from var(--ang), transparent 0 45%, var(--gold) 70%, var(--red) 90%, transparent);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude; animation: ring 3.5s linear infinite; }
+
+/* Soul Legend VIP (nicht käuflich) */
+.vip-card.legend { --tier: #c9a6ff; background: linear-gradient(150deg, rgba(62,36,104,.72), rgba(14,10,28,.9)); box-shadow: var(--shadow-lg), 0 0 90px -30px #8e5bff, var(--glass-hi); }
+.vip-price-text { font-size: 30px; }
