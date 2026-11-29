@@ -1,0 +1,66 @@
+/* Soul Sushi – Weihnachtsdesign (zum Entfernen: xmas.css/xmas.js-Einbindung aus index.html/profil.html löschen) */
+:root{--xmas-green:#2f8f5b;--xmas-gold:#f5c77e}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(40vmax 30vmax at 50% -10%,rgba(47,143,91,.22),transparent 65%),radial-gradient(30vmax 30vmax at 100% 100%,rgba(255,90,71,.14),transparent 65%)}
+.xm-garland{position:fixed;top:0;left:0;right:0;height:26px;z-index:9999;pointer-events:none;display:flex;justify-content:space-around;
+  background:linear-gradient(180deg,rgba(0,0,0,.35),transparent)}
+.xm-garland i{position:relative;top:6px;width:10px;height:14px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 12px 3px var(--c);animation:xmBlink 2.4s infinite;animation-delay:var(--d)}
+.xm-garland i::before{content:'';position:absolute;top:-8px;left:4px;width:2px;height:8px;background:#555}
+@keyframes xmBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.xm-snow{position:fixed;inset:0;z-index:9990;pointer-events:none;overflow:hidden}
+.xm-snow span{position:absolute;top:-12px;color:#fff;opacity:.8;animation:xmFall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.6)}
+@keyframes xmFall{to{transform:translateY(105vh) translateX(var(--x))}}
+@media(prefers-reduced-motion:reduce){.xm-snow{display:none}.xm-garland i{animation:none}}
+
+/* Adventskalender-Teaser auf der Startseite */
+.xm-teaser{position:relative;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center;padding:38px;border-radius:var(--r-l);
+  border:1px solid rgba(245,199,126,.35);background:linear-gradient(135deg,rgba(47,143,91,.2),rgba(216,57,44,.18));box-shadow:var(--glass-hi),var(--shadow-lg);overflow:hidden}
+.xm-teaser h3{font-family:var(--font-display);font-size:clamp(30px,4.5vw,52px);margin:6px 0 12px;line-height:1.05}
+.xm-teaser p{color:var(--mist);max-width:520px}
+.xm-count{display:flex;gap:10px;margin:18px 0 22px}
+.xm-count div{min-width:70px;text-align:center;padding:10px 8px;border-radius:var(--r-s);background:var(--glass-flat);border:1px solid var(--glass-border-soft)}
+.xm-count b{display:block;font-family:var(--font-display);font-size:30px;color:var(--xmas-gold)}
+.xm-count small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.xm-mini{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.xm-mini span{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-family:var(--font-display);font-size:16px;background:var(--glass-strong);border:1px solid var(--glass-border-soft)}
+.xm-mini span:nth-child(3n){border-color:rgba(245,199,126,.5);color:var(--xmas-gold)}
+.xm-mini span:nth-child(3n+1){border-color:rgba(47,143,91,.6)}
+@media(max-width:760px){.xm-teaser{grid-template-columns:1fr;padding:26px}}
+
+/* ===== Mehr Weihnachten: Schnee auf Kacheln, Geschenk-Türchen, Deko ===== */
+.xm-cap{position:absolute;left:-1px;right:-1px;top:-4px;height:20px;pointer-events:none;z-index:6;border-radius:inherit;
+  background:radial-gradient(12px 10px at 50% 7px,#fff 97%,transparent) 0 0/24px 20px repeat-x,linear-gradient(#fff,#fff) 0 0/100% 7px no-repeat;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.pf-door::after,.pf-tile::after,.pf-stat::after,.xm-mini span::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:.85;
+  background-image:radial-gradient(2px 2px at 18% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 62% 34%,#fff,transparent),radial-gradient(2px 2px at 82% 58%,#fff,transparent),radial-gradient(1.5px 1.5px at 38% 78%,#fff,transparent),radial-gradient(2px 2px at 8% 52%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 90%,#fff,transparent);
+  background-size:100% 100%;background-repeat:repeat-y;animation:xmTile 7s linear infinite}
+.pf-stat::after,.pf-tile::after{animation-duration:11s}
+@keyframes xmTile{to{background-position:0 100%}}
+.pf-stat,.pf-tile,.xm-mini span{position:relative}
+
+/* Türchen als Geschenke */
+.pf-door{overflow:hidden;padding-top:16px}
+.pf-door::before{position:absolute;top:8px;right:9px;font-size:15px;z-index:7}
+.pf-door.ready{background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 8px,transparent 8px 16px),linear-gradient(150deg,#e23b34,#a3201c);border-color:var(--xmas-gold)}
+.pf-door.ready::before{content:'🎁'}
+.pf-door.ready .s{color:#fff;font-weight:700}
+.pf-door.locked{background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,transparent 8px 16px),linear-gradient(150deg,#226b46,#10361f);opacity:.8}
+.pf-door.locked::before{content:'🎄'}
+.pf-door.open{background:linear-gradient(150deg,rgba(255,248,230,.22),rgba(245,199,126,.16))}
+.pf-door.open::before{content:'⭐'}
+.pf-door.grand{border-color:var(--xmas-gold);box-shadow:0 0 22px rgba(245,199,126,.35)}
+.pf-door .n{text-shadow:0 2px 6px rgba(0,0,0,.4)}
+
+/* Deko */
+body>header h1::after{content:' 🎄'}
+.xm-teaser::before{content:'🎄';position:absolute;right:20px;bottom:-14px;font-size:120px;opacity:.12;pointer-events:none}
+.xm-teaser h3{text-shadow:0 0 24px rgba(245,199,126,.25)}
+.btn-red{background-image:linear-gradient(135deg,#e23b34,#b3261f)}
+.dish-card,.vip-card,.news-card,.job-card{border-top-color:rgba(255,255,255,.35)}
+
+/* Mehr Schnee: Schneeboden am Seitenende + größere Flocken */
+.xm-ground{position:absolute;left:0;right:0;bottom:0;height:46px;pointer-events:none;z-index:5;
+  background:radial-gradient(34px 22px at 50% 24px,#fff 98%,transparent) 0 0/68px 46px repeat-x,linear-gradient(#fff,#fff) 0 24px/100% 22px no-repeat;
+  filter:drop-shadow(0 -3px 8px rgba(190,210,255,.35))}
+.xm-snow span:nth-child(5n){filter:blur(1.2px);opacity:.55}
+.xm-lite .xm-snow{z-index:1}

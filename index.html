@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="glass.css">
     <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="xmas.css">
 </head>
 <body>
 
@@ -30,6 +31,7 @@
         </a>
 
         <nav class="main-nav" aria-label="Hauptnavigation">
+            <a href="#advent" class="nav-link">🎄 Advent</a>
             <a href="#speisekarte" class="nav-link">Speisekarte</a>
             <a href="#vip" class="nav-link">VIP Club</a>
             <a href="#team" class="nav-link">Team</a>
@@ -95,8 +97,8 @@
 
     <div class="ticker" aria-hidden="true">
         <div class="ticker-track">
-            <span>Frischer Fisch</span><i>✦</i><span class="fill">Gereifter Reis</span><i>✦</i><span>Handwerk von Meisterhand</span><i>✦</i><span class="fill">Soul Sushi</span><i>✦</i><span>Köln</span><i>✦</i>
-            <span>Frischer Fisch</span><i>✦</i><span class="fill">Gereifter Reis</span><i>✦</i><span>Handwerk von Meisterhand</span><i>✦</i><span class="fill">Soul Sushi</span><i>✦</i><span>Köln</span><i>✦</i>
+            <span>Frischer Fisch</span><i>✦</i><span class="fill">Gereifter Reis</span><i>✦</i><span>Handwerk von Meisterhand</span><i>✦</i><span class="fill">Soul Sushi</span><i>✦</i><span>Köln</span><i>✦</i><span class="fill">🎄 Frohe Weihnachten</span><i>✦</i><span>Adventskalender ab 1. Dezember</span><i>✦</i>
+            <span>Frischer Fisch</span><i>✦</i><span class="fill">Gereifter Reis</span><i>✦</i><span>Handwerk von Meisterhand</span><i>✦</i><span class="fill">Soul Sushi</span><i>✦</i><span>Köln</span><i>✦</i><span class="fill">🎄 Frohe Weihnachten</span><i>✦</i><span>Adventskalender ab 1. Dezember</span><i>✦</i>
         </div>
     </div>
 
@@ -107,6 +109,19 @@
                 <h2>Neuigkeiten</h2>
             </div>
             <div id="newsGrid" class="news-grid"></div>
+        </section>
+
+        <section id="advent" class="content-section">
+            <div class="xm-teaser">
+                <div>
+                    <span class="section-eyebrow">🎄 1. – 24. Dezember</span>
+                    <h3>Der Soul Sushi<br>Adventskalender</h3>
+                    <p>24 Türchen, 24 Gewinne: von Soul Bowl und Matcha über Rabatte bis zum Hauptpreis an Heiligabend. Einfach einloggen, Türchen öffnen und den Code im Restaurant zeigen.</p>
+                    <div class="xm-count" id="xmCount" aria-label="Countdown bis Heiligabend"></div>
+                    <a href="profil.html#advent" class="btn-red">🎁 TÜRCHEN ÖFFNEN</a>
+                </div>
+                <div class="xm-mini" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span></div>
+            </div>
         </section>
 
         <section id="speisekarte" class="content-section">
@@ -263,6 +278,7 @@
                 <p><strong>Deine Termine</strong></p>
                 <div id="profileAppointments"></div>
             </div>
+            <a href="profil.html" class="btn-white full-width" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px;">🎁 MEIN PROFIL &amp; ADVENTSKALENDER</a>
             <button type="button" class="btn-red full-width" onclick="customerLogout()">ABMELDEN</button>
         </div>
     </div>
@@ -365,5 +381,6 @@
     <script src="floorplan.js"></script>
     <script src="app.js"></script>
     <script src="fx.js"></script>
+    <script src="xmas.js"></script>
 </body>
 </html>

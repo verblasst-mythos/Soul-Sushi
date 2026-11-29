@@ -1,0 +1,78 @@
+/* Soul Sushi – Kundenprofil + Adventskalender (baut auf glass.css auf) */
+.pf-wrap{max-width:1100px;margin:0 auto;padding:24px 20px 80px;position:relative;z-index:1}
+.pf-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.pf-back,.pf-link{color:var(--mist);text-decoration:none;font-size:13px;letter-spacing:.08em;background:none;border:0;cursor:pointer;font-family:var(--font-body)}
+.pf-back:hover,.pf-link:hover{color:var(--text)}
+.pf-eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--red);margin:0 0 8px}
+.pf-card{background:var(--glass);border:1px solid var(--glass-border);box-shadow:var(--glass-hi),var(--shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:var(--r-m);padding:26px;margin-bottom:18px}
+.pf-card h2{font-family:var(--font-display);font-weight:600;font-size:26px;margin:0 0 10px}
+.pf-small{font-size:14px;color:var(--mist);line-height:1.5;margin:6px 0}
+.pf-dim{color:var(--dim);font-size:12.5px}
+.pf-err{color:#ff8a7d;font-size:13px;margin:0}
+.pf-login{max-width:420px;margin:60px auto}
+.pf-login h1{font-family:var(--font-display);margin:0 0 16px}
+.pf-login input{display:block;width:100%;margin-bottom:12px}
+
+.pf-hero{display:flex;gap:26px;align-items:center;padding:20px 0 26px}
+.pf-avatar{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-size:34px;background:var(--glass-strong);border:1px solid var(--glass-border);box-shadow:var(--glass-hi),var(--shadow)}
+.pf-hero h1{font-family:var(--font-display);font-weight:500;font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 14px}
+.pf-hero em{color:var(--gold);font-style:italic}
+.pf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pf-chip{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border:1px solid var(--glass-border);border-radius:99px;background:var(--glass-flat)}
+.pf-chip.gold{color:var(--gold);border-color:rgba(245,199,126,.5)}
+.pf-chip.red{color:var(--red);border-color:rgba(255,90,71,.5)}
+
+.pf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.pf-stat{background:var(--glass-flat);border:1px solid var(--glass-border-soft);border-radius:var(--r-s);padding:14px 16px}
+.pf-stat small{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.pf-stat b{font-family:var(--font-display);font-size:26px;font-weight:500}
+.pf-stat b.gold{color:var(--gold)}
+.pf-banner{padding:12px 16px;border-radius:var(--r-s);border:1px solid rgba(127,209,166,.4);color:var(--jade);font-size:14px;margin:0 0 18px;background:rgba(127,209,166,.06)}
+.pf-banner-red{color:#ff8a7d;border-color:rgba(255,90,71,.5);background:rgba(255,90,71,.07)}
+
+.pf-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--glass-border-soft);margin-bottom:22px}
+.pf-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mist);padding:14px 16px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;white-space:nowrap;font-family:var(--font-body)}
+.pf-tabs button.active{color:var(--text);border-bottom-color:var(--red)}
+.pf-badge{display:inline-block;min-width:18px;padding:1px 6px;margin-left:6px;border-radius:9px;background:var(--red-deep);color:#fff;font-size:10px;letter-spacing:0}
+.pf-panel{display:none}.pf-panel.active{display:block;animation:cardIn .5s both}
+
+.pf-level-head{display:flex;justify-content:space-between;align-items:flex-start}
+.pf-level-num{font-family:var(--font-display);font-size:54px;line-height:1;color:var(--gold)}
+.pf-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin:14px 0 8px}
+.pf-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red-deep),var(--gold));transition:width .8s}
+.pf-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pf-tile{display:block;text-align:left;text-decoration:none;color:var(--text);background:var(--glass-flat);border:1px solid var(--glass-border-soft);border-radius:var(--r-s);padding:18px;cursor:pointer;font-family:var(--font-body)}
+.pf-tile:hover{border-color:var(--red)}
+.pf-tile b{display:block;font-family:var(--font-display);font-size:18px;font-weight:600;margin-bottom:4px}
+.pf-tile span{font-size:12.5px;color:var(--mist)}
+
+.pf-doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:20px}
+.pf-door{position:relative;aspect-ratio:1/1.05;border-radius:var(--r-s);border:1px solid var(--glass-border);background:var(--glass-strong);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center;cursor:pointer;color:var(--text);font-family:var(--font-body);transition:transform .2s,border-color .2s}
+.pf-door .n{font-family:var(--font-display);font-size:34px;line-height:1}
+.pf-door .s{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mist);line-height:1.3}
+.pf-door.locked{opacity:.45;cursor:not-allowed}
+.pf-door.ready{border-color:var(--gold);box-shadow:0 0 0 0 rgba(245,199,126,.5);animation:pfPulse 2s infinite}
+.pf-door.ready:hover{transform:translateY(-3px)}
+.pf-door.open{background:linear-gradient(150deg,rgba(245,199,126,.18),rgba(255,90,71,.08));border-color:rgba(245,199,126,.5)}
+.pf-door.open .s{color:var(--gold);text-transform:none;letter-spacing:0;font-size:12px}
+.pf-door.done .s::after{content:" ✓";color:var(--jade)}
+.pf-door.grand .n{color:var(--gold)}
+@keyframes pfPulse{0%{box-shadow:0 0 0 0 rgba(245,199,126,.45)}70%{box-shadow:0 0 0 12px rgba(245,199,126,0)}100%{box-shadow:0 0 0 0 rgba(245,199,126,0)}}
+
+.pf-row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--glass-border-soft)}
+.pf-row:first-child{border-top:0}
+.pf-row b{font-size:15px}
+.pf-row small{display:block;color:var(--dim);margin-top:3px}
+.pf-tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:1px solid var(--glass-border);white-space:nowrap}
+.pf-tag.ok{color:var(--jade);border-color:rgba(127,209,166,.5)}
+.pf-tag.open{color:var(--gold);border-color:rgba(245,199,126,.5)}
+.pf-codeinline{font-family:var(--font-display);letter-spacing:.2em;color:var(--gold);font-size:18px}
+
+.pf-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(4,5,12,.72);backdrop-filter:blur(6px);padding:20px}
+.pf-modal[hidden]{display:none}
+.pf-modal-box{width:min(420px,100%);text-align:center;background:var(--glass-strong);border:1px solid var(--glass-border);border-radius:var(--r-l);box-shadow:var(--shadow-lg);padding:32px 26px;animation:cardIn .5s both}
+.pf-modal-box h2{font-family:var(--font-display);font-size:28px;margin:6px 0}
+.pf-gift{font-size:56px;margin:6px 0}
+.pf-code{font-family:var(--font-display);font-size:34px;letter-spacing:.3em;color:var(--gold);margin:16px 0 8px;padding:12px;border:1px dashed rgba(245,199,126,.5);border-radius:var(--r-s)}
+@media(max-width:600px){.pf-hero{flex-direction:column;text-align:center}.pf-chips{justify-content:center}.pf-doors{grid-template-columns:repeat(3,1fr)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}}

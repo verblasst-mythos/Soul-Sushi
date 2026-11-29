@@ -214,6 +214,8 @@ function switchWorkspaceTab(tabId, btn) {
 
     if (btn) btn.classList.add('active');
 
+    if (tabId === 'advent') loadAdventStaff();
+
     const target = document.getElementById(`panel-${tabId}`);
 
     if (target) target.classList.add('active');
@@ -1962,4 +1964,60 @@ function closeCenterNotification() {
 function fmtDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
     return m ? m[3] + '.' + m[2] + '.' + m[1] : String(iso || '');
+}
+
+
+// ===== Adventskalender: Gewinne einsehen und einlösen (alle Mitarbeiter) =====
+let adventStaffData = { claims: [], prizes: [], today: 0 };
+
+async function loadAdventStaff() {
+    const box = document.getElementById('adventStaffClaims');
+    if (box) box.innerHTML = '<p style="color:#888;">Lade …</p>';
+    try {
+        const res = await fetch('/api/staff/advent', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Fehler');
+        adventStaffData = data;
+        renderAdventStaff();
+    } catch (err) {
+        if (box) box.innerHTML = '<p style="color:#e8574a;">' + escHtml(err.message) + '<br>Wurde supabase_advent.sql schon ausgeführt?</p>';
+    }
+}
+
+function renderAdventStaff() {
+    const box = document.getElementById('adventStaffClaims');
+    if (!box) return;
+    const q = ((document.getElementById('adventSearch') || {}).value || '').trim().toLowerCase();
+    const claims = (adventStaffData.claims || []).filter(c =>
+        !q || String(c.username).toLowerCase().includes(q) || String(c.code).toLowerCase().includes(q));
+    const open = claims.filter(c => !c.redeemedAt).length;
+    const info = document.getElementById('adventStaffInfo');
+    if (info) info.textContent = `${claims.length} geöffnete Türchen · ${open} Gewinn(e) noch nicht eingelöst. Heute ist Türchen ${adventStaffData.today >= 1 && adventStaffData.today <= 24 ? adventStaffData.today : '–'}.`;
+    box.innerHTML = claims.length ? claims.map(c => `
+        <div class="admin-list-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);">
+            <div>
+                <strong>${escHtml(c.username)}</strong> · Türchen ${c.day}
+                <div style="color:#f5c77e;">${escHtml(c.title)}</div>
+                ${/VIP/.test(c.title) && !c.redeemedAt ? '<div class="muted-small" style="color:#f5c77e;">👑 Leitung: Silber VIP im Kundenkonto eintragen und nach 7 Tagen wieder entfernen.</div>' : ''}
+                <div class="muted-small">Code <strong>${escHtml(c.code)}</strong> · geöffnet ${new Date(c.openedAt).toLocaleString('de-DE')}${c.redeemedAt ? ' · eingelöst ' + new Date(c.redeemedAt).toLocaleString('de-DE') : ''}</div>
+            </div>
+            <button type="button" class="${c.redeemedAt ? 'btn-nav-outline' : 'btn-red'}" onclick="redeemAdvent(${Number(c.id)}, ${c.redeemedAt ? 'false' : 'true'})">${c.redeemedAt ? 'Zurücknehmen' : 'Einlösen'}</button>
+        </div>`).join('') : '<p style="color:#888;">Keine passenden Einträge.</p>';
+
+    const pb = document.getElementById('adventStaffPrizes');
+    if (pb) pb.innerHTML = (adventStaffData.prizes || []).map(p =>
+        `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);"><strong>${p.day}.</strong> ${escHtml(p.title)} <span class="muted-small">– ${escHtml(p.descr)}</span></div>`).join('');
+}
+
+async function redeemAdvent(id, redeemed) {
+    try {
+        const res = await fetch('/api/staff/advent/redeem', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, redeemed })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Fehler');
+        showToast(redeemed ? '✅ Gewinn eingelöst' : '↩️ Einlösung zurückgenommen');
+        loadAdventStaff();
+    } catch (err) { showToast('❌ ' + err.message); }
 }

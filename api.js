@@ -108,6 +108,21 @@
   route('PUT', '/api/admin/customer/:id', async (b, [id]) => staff('customer_update', () => Object.assign({}, b, { id }))());
   route('DELETE', '/api/admin/customer/:id', async (b, [id]) => staff('customer_delete', () => ({ id }))());
 
+
+  // Adventskalender (Kunde) + Gewinn-Übersicht (Mitarbeiter)
+  route('POST', '/api/advent/state', async b => wrap(await rpc('api_advent_state', { p_username: b.username, p_password: b.password })));
+  route('POST', '/api/advent/open', async b => wrap(await rpc('api_advent_open', { p_username: b.username, p_password: b.password, p_day: Number(b.day) })));
+  route('POST', '/api/staff/advent', async () => {
+    const token = getToken();
+    if (!token) return out({ error: 'Nicht angemeldet' }, 401);
+    return wrap(await rpc('api_staff_advent', { p_token: token }));
+  });
+  route('POST', '/api/staff/advent/redeem', async b => {
+    const token = getToken();
+    if (!token) return out({ error: 'Nicht angemeldet' }, 401);
+    return wrap(await rpc('api_staff_advent_redeem', { p_token: token, p_id: Number(b.id), p_redeemed: !!b.redeemed }));
+  });
+
   window.fetch = function (input, init) {
     const url = typeof input === 'string' ? input : input.url;
     const m = url.match(/\/api\/[^?#]*/);

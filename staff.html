@@ -11,8 +11,9 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="glass.css">
     <link rel="stylesheet" href="staff-glass.css">
+    <link rel="stylesheet" href="xmas.css">
 </head>
-<body class="staff-page-body">
+<body class="xm-lite staff-page-body">
 
     <!-- LOGIN SCREEN -->
     <div id="staffLoginScreen" class="staff-login-screen">
@@ -47,6 +48,7 @@
                 <button type="button" class="ws-tab" id="tabBtnAdmin" onclick="switchWorkspaceTab('admin', this)">🛡️ Verwaltung</button>
                 <button type="button" class="ws-tab" id="tabBtnKitchen" onclick="switchWorkspaceTab('kitchen', this)">🔥 Live-Küche</button>
                 <button type="button" class="ws-tab" id="tabBtnPos" onclick="switchWorkspaceTab('pos', this)">💳 Kasse</button>
+                <button type="button" class="ws-tab" id="tabBtnAdvent" onclick="switchWorkspaceTab('advent', this)">🎁 Adventskalender</button>
                 <button type="button" class="ws-tab" id="tabBtnRes" onclick="switchWorkspaceTab('res', this)">📅 Reservierungen</button>
             </nav>
             <div class="ws-actions">
@@ -277,6 +279,14 @@
                 </div>
             </section>
 
+            <section id="panel-advent" class="ws-panel">
+                <div class="section-header-row"><h3>🎁 Adventskalender · Gewinne</h3><button type="button" class="btn-nav-outline" onclick="loadAdventStaff()">Aktualisieren</button></div>
+                <p class="muted-small" id="adventStaffInfo">Hier siehst du, welche Kunden welche Türchen geöffnet haben. Der Kunde zeigt dir seinen Code – du löst den Gewinn ein.</p>
+                <input type="text" id="adventSearch" placeholder="Suche nach Kunde oder Code …" oninput="renderAdventStaff()" style="margin:10px 0;">
+                <div id="adventStaffClaims" class="admin-scroll-list"></div>
+                <details style="margin-top:18px;"><summary class="muted-small" style="cursor:pointer;">Alle 24 Gewinne anzeigen</summary><div id="adventStaffPrizes" class="admin-scroll-list"></div></details>
+            </section>
+
             <section id="panel-kitchen" class="ws-panel">
                 <div class="section-header-row"><h3>Küche & Bestellungen</h3></div>
                 <div id="kitchenOrdersGrid" class="kitchen-grid"></div>
@@ -320,5 +330,6 @@
     <script src="api.js"></script>
     <script src="floorplan.js"></script>
     <script src="staff.js"></script>
+    <script src="xmas.js"></script>
 </body>
 </html>
