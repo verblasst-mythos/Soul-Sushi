@@ -60,31 +60,7 @@ async function fetchState() {
             throw new Error((newState && newState.error) || 'Ungültige Serverantwort');
         }
 
-        if (appState && newState.reservations) {
-            if (newState.reservations.length > lastKnownResCount) {
-                const latestRes = newState.reservations[0];
-
-                showCenterAlert(
-                    `Name: ${latestRes.name}\nPersonen: ${latestRes.guests} Gäste\nWann: ${fmtDate(latestRes.date)} um ${latestRes.time} Uhr\nBereich: ${latestRes.type}${latestRes.tables && latestRes.tables.length ? '\nTisch: ' + latestRes.tables.join(', ') : ''}\nTelefon: ${latestRes.phone || 'Nicht angegeben'}\nAnmerkungen: ${latestRes.notes || 'Keine'}`
-                );
-            }
-        }
-
-        if (newState.reservations) {
-            lastKnownResCount = newState.reservations.length;
-        }
-
-        if (appState && newState.orders) {
-            if (newState.orders.length > lastKnownOrderCount) {
-                const latestOrder = newState.orders[0];
-
-                showToast(`🔥 NEUE BESTELLUNG #${latestOrder.id} (${latestOrder.table}) eingetroffen!`);
-            }
-        }
-
-        if (newState.orders) {
-            lastKnownOrderCount = newState.orders.length;
-        }
+        checkNewEvents(newState);
 
         appState = newState;
         populateLoginDropdown();
@@ -215,6 +191,7 @@ function switchWorkspaceTab(tabId, btn) {
     if (btn) btn.classList.add('active');
 
     if (tabId === 'advent') loadAdventStaff();
+    if (tabId === 'vipchat') loadVipChat();
     if (tabId === 'svip') loadSvip();
 
     const target = document.getElementById(`panel-${tabId}`);
@@ -1943,22 +1920,73 @@ function showToast(msg) {
     }, 4000);
 }
 
-function showCenterAlert(text) {
+// ===== Team-Popups: bei JEDEM neuen Ereignis, solange die Seite offen und angemeldet ist =====
+const popupQueue = [];
+let popupOpen = false;
+const baseTitle = document.title;
+
+function beep() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = 0.08;
+        o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 260);
+    } catch (e) { /* ohne Ton weitermachen */ }
+}
+
+function showTeamPopup(eyebrow, title, text) {
+    popupQueue.push({ eyebrow, title, text });
+    if (!popupOpen) nextPopup();
+}
+
+function nextPopup() {
     const modal = document.getElementById('centerNotificationModal');
-    const textEl = document.getElementById('centerAlertText');
-
-    if (!modal || !textEl) return;
-
-    textEl.textContent = text;
+    const item = popupQueue.shift();
+    if (!modal || !item) { popupOpen = false; document.title = baseTitle; return; }
+    popupOpen = true;
+    document.getElementById('centerAlertEyebrow').textContent = item.eyebrow;
+    document.getElementById('centerAlertTitle').textContent = item.title;
+    document.getElementById('centerAlertText').textContent = item.text;
+    const more = document.getElementById('centerAlertMore');
+    if (more) more.textContent = popupQueue.length ? `+ ${popupQueue.length} weitere Meldung(en) warten` : '';
     modal.classList.add('open');
+    document.title = '🔔 Neu – ' + baseTitle;
+    beep();
+}
+
+function showCenterAlert(text) {
+    showTeamPopup('🚨 NEUE RESERVIERUNG EINGETROFFEN 🚨', 'Tisch-Reservierung', text);
 }
 
 function closeCenterNotification() {
     const modal = document.getElementById('centerNotificationModal');
+    if (modal) modal.classList.remove('open');
+    popupOpen = false;
+    if (popupQueue.length) setTimeout(nextPopup, 150); else document.title = baseTitle;
+}
 
-    if (modal) {
-        modal.classList.remove('open');
+// Erkennt neue Einträge (Reservierung, Bestellung, Terminanfrage, alter VIP-Antrag) an ihrer ID
+let seenEvt = null;
+function evtKey(x) { return String(x && x.id != null ? x.id : JSON.stringify(x)); }
+function checkNewEvents(state) {
+    const defs = [
+        ['reservations', '🚨 NEUE RESERVIERUNG EINGETROFFEN 🚨', 'Tisch-Reservierung', r =>
+            `Name: ${r.name}\nPersonen: ${r.guests} Gäste\nWann: ${fmtDate(r.date)} um ${r.time} Uhr\nBereich: ${r.type}${r.tables && r.tables.length ? '\nTisch: ' + r.tables.join(', ') : ''}\nTelefon: ${r.phone || 'Nicht angegeben'}\nAnmerkungen: ${r.notes || 'Keine'}`],
+        ['orders', '🛒 NEUE BESTELLUNG 🛒', 'Bestellung', o => `Bestellung #${o.id}\nTisch/Ort: ${o.table}`],
+        ['appointments', '📅 NEUE TERMINANFRAGE 📅', 'Terminanfrage', a =>
+            `Name: ${a.name} (Konto: ${a.customerUsername})\nAnliegen: ${a.concern}\nWunschtermin: ${fmtDate(a.date)} um ${a.time}\nTelefon: ${a.phone || '–'}`],
+        ['vipApplications', '👑 VIP-ANTRAG (ALTES SYSTEM) 👑', 'VIP-Antrag', v => `${v.username} beantragt ${v.tier}\nHandy: ${v.phone}`]
+    ];
+    const cur = {};
+    defs.forEach(([key]) => { cur[key] = new Set((state[key] || []).map(evtKey)); });
+    if (seenEvt && currentUser) {
+        defs.forEach(([key, eyebrow, title, fmt]) => {
+            (state[key] || []).filter(x => !seenEvt[key].has(evtKey(x))).reverse()
+                .forEach(x => showTeamPopup(eyebrow, title, fmt(x)));
+        });
     }
+    // Ohne Anmeldung merken wir uns den Stand nicht neu: so erscheinen Neuigkeiten direkt nach dem Login
+    if (!seenEvt || currentUser) seenEvt = cur;
 }
 
 // 2026-11-17 -> 17.11.2026
@@ -2095,4 +2123,128 @@ async function revokeSvip(id) {
         showToast('↩️ VIP entzogen');
         loadSvip();
     } catch (err) { showToast('❌ ' + err.message); }
+}
+
+
+// ===== VIP-Anträge mit Chat (Team) =====
+let vipChat = [];
+let vipChatSig = '';
+let vipChatSeen = null;      // { requests:Set, msgs:Set } – für Popups
+let vipChatBusy = false;
+
+async function fetchVipChat() {
+    const res = await fetch('/api/staff/vipchat', { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Fehler');
+    return data.requests || [];
+}
+
+async function loadVipChat() {
+    const box = document.getElementById('vipChatList');
+    try {
+        vipChat = await fetchVipChat();
+        vipChatSig = '';
+        renderVipChat();
+    } catch (err) {
+        if (box) box.innerHTML = '<p style="color:#e8574a;">' + escHtml(err.message) + '<br>Wurde supabase_vip_chat.sql schon ausgeführt?</p>';
+    }
+}
+
+// läuft im Hintergrund (alle 8 s) und meldet neue Anträge / Kunden-Nachrichten per Popup
+async function pollVipChat() {
+    if (!currentUser || vipChatBusy || document.hidden) return;
+    vipChatBusy = true;
+    try {
+        const list = await fetchVipChat();
+        const reqs = new Set(list.map(r => r.id));
+        const msgs = new Set();
+        list.forEach(r => r.messages.forEach(m => msgs.add(m.id)));
+        if (vipChatSeen) {
+            list.filter(r => !vipChatSeen.requests.has(r.id)).reverse().forEach(r =>
+                showTeamPopup('👑 NEUER VIP-ANTRAG 👑', 'VIP-Antrag', `${r.username} beantragt ${r.tier}\nHandy: ${r.phone}\n\nChat im Tab „💬 VIP-Anträge“ öffnen.`));
+            list.forEach(r => r.messages.filter(m => m.sender === 'customer' && !vipChatSeen.msgs.has(m.id) && vipChatSeen.requests.has(r.id))
+                .forEach(m => showTeamPopup('💬 NEUE VIP-NACHRICHT 💬', r.username, `${m.body}\n\n(Antrag #${r.id}, ${r.tier})`)));
+        }
+        vipChatSeen = { requests: reqs, msgs };
+        vipChat = list;
+        const open = list.filter(r => r.status === 'Offen' || r.status === 'Warteliste').length;
+        const badge = document.getElementById('vipChatBadge');
+        if (badge) { badge.style.display = open ? 'inline-block' : 'none'; badge.textContent = open; }
+        if (document.getElementById('panel-vipchat') && document.getElementById('panel-vipchat').classList.contains('active')) renderVipChat();
+    } catch (e) { /* SQL evtl. noch nicht eingespielt: still bleiben */ }
+    vipChatBusy = false;
+}
+setInterval(pollVipChat, 8000);
+
+function renderVipChat() {
+    const box = document.getElementById('vipChatList');
+    if (!box) return;
+    const sig = JSON.stringify(vipChat.map(r => [r.id, r.status, r.messages.length]));
+    if (sig === vipChatSig && box.innerHTML) return;
+    vipChatSig = sig;
+    const drafts = {};
+    box.querySelectorAll('input[data-vcreq]').forEach(i => drafts[i.dataset.vcreq] = i.value);
+    const colors = { Offen: '#f5c77e', Akzeptiert: '#2ecc71', Warteliste: '#e67e22', Abgelehnt: '#c82333' };
+    const mgmt = isManagementUser(currentUser);
+    box.innerHTML = vipChat.length ? vipChat.map(r => {
+        const cust = (appState.customers || []).find(c => String(c.username).toLowerCase() === String(r.username).toLowerCase());
+        const needsGrant = mgmt && r.status === 'Akzeptiert' && cust && cust.vipStatus !== r.tier;
+        return `<div class="list-item-card" style="flex-direction:column;align-items:stretch;gap:10px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div><strong>${escHtml(r.username)}</strong> beantragt <span style="color:#d4af37;">${escHtml(r.tier)}</span>
+                    <div style="font-size:12px;color:#aaa;margin-top:3px;">Antrag #${r.id} · 📞 <code>${escHtml(r.phone)}</code> · ${new Date(r.createdAt).toLocaleString('de-DE')}${r.decidedBy ? ' · entschieden von ' + escHtml(r.decidedBy) : ''}</div></div>
+                <strong style="color:${colors[r.status] || '#aaa'};">${escHtml(r.status)}</strong>
+            </div>
+            <div data-vcmsgs="${r.id}" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:rgba(255,255,255,.03);border-radius:8px;">
+                ${r.messages.map(m => `<div style="max-width:85%;padding:7px 11px;border-radius:12px;font-size:13px;white-space:pre-wrap;word-break:break-word;${m.sender === 'customer' ? 'align-self:flex-start;background:rgba(255,255,255,.08);' : m.sender === 'team' ? 'align-self:flex-end;background:rgba(200,35,51,.28);' : 'align-self:center;color:#888;font-size:12px;'}"><div style="font-size:10px;opacity:.6;">${escHtml(m.author || '')}</div>${escHtml(m.body)}</div>`).join('')}
+            </div>
+            <div style="display:flex;gap:8px;"><input type="text" maxlength="1000" style="flex:1;" placeholder="Nachricht an ${escHtml(r.username)} …" data-vcreq="${r.id}" value="${escHtml(drafts[r.id] || '')}" onkeydown="if(event.key==='Enter')sendVipChat(${r.id})"><button type="button" class="btn-red" onclick="sendVipChat(${r.id})">Senden</button></div>
+            ${mgmt ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-white" style="padding:6px 10px;font-size:11px;background:#2ecc71;color:#fff;" onclick="decideVip(${r.id}, 'Akzeptiert')">Akzeptieren</button>
+                <button type="button" class="btn-white" style="padding:6px 10px;font-size:11px;background:#e67e22;color:#fff;" onclick="decideVip(${r.id}, 'Warteliste')">Warteliste</button>
+                <button type="button" class="btn-red" style="padding:6px 10px;font-size:11px;" onclick="decideVip(${r.id}, 'Abgelehnt')">Ablehnen</button>
+                ${needsGrant ? `<button type="button" class="btn-nav-outline" style="padding:6px 10px;font-size:11px;" onclick="grantVipFromRequest(${r.id})">👑 ${escHtml(r.tier)} jetzt beim Kunden eintragen</button>` : ''}
+            </div>` : ''}
+        </div>`;
+    }).join('') : '<p style="color:#888;">Noch keine VIP-Anträge.</p>';
+    box.querySelectorAll('[data-vcmsgs]').forEach(m => m.scrollTop = m.scrollHeight);
+}
+
+async function sendVipChat(id) {
+    const inp = document.querySelector(`input[data-vcreq="${id}"]`);
+    if (!inp || !inp.value.trim()) return;
+    try {
+        const res = await fetch('/api/staff/vipchat/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ requestId: id, body: inp.value.trim(), by: currentUser ? currentUser.name : '' }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Fehler');
+        inp.value = '';
+        await loadVipChat();
+    } catch (err) { showToast('❌ ' + err.message); }
+}
+
+async function decideVip(id, status) {
+    if (!isManagementUser(currentUser)) return showToast('❌ Nur Führungsebene');
+    try {
+        const res = await fetch('/api/staff/vipchat/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ requestId: id, status, by: currentUser ? currentUser.name : '' }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Fehler');
+        showToast(`✅ Antrag auf „${status}“ gesetzt`);
+        await loadVipChat();
+        if (status === 'Akzeptiert') {
+            const r = vipChat.find(x => x.id === id);
+            if (r && await showActionConfirm('VIP jetzt eintragen?', `${r.tier} direkt beim Kunden ${r.username} eintragen?`, 'Eintragen')) grantVipFromRequest(id);
+        }
+    } catch (err) { showToast('❌ ' + err.message); }
+}
+
+async function grantVipFromRequest(id) {
+    if (!isManagementUser(currentUser)) return showToast('❌ Nur Führungsebene');
+    const r = vipChat.find(x => x.id === id);
+    const c = r && (appState.customers || []).find(x => String(x.username).toLowerCase() === String(r.username).toLowerCase());
+    if (!c) return showToast('❌ Kundenkonto nicht gefunden');
+    await updateCustomerStatus(c.id, r.tier, c.isStammkunde, c.hasHausverbot);
+    vipChatSig = '';
+    renderVipChat();
 }

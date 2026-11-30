@@ -50,6 +50,7 @@
                 <button type="button" class="ws-tab" id="tabBtnPos" onclick="switchWorkspaceTab('pos', this)">💳 Kasse</button>
                 <button type="button" class="ws-tab" id="tabBtnAdvent" onclick="switchWorkspaceTab('advent', this)">🎁 Adventskalender</button>
                 <button type="button" class="ws-tab" id="tabBtnSvip" onclick="switchWorkspaceTab('svip', this)">👑 Ehren-VIP</button>
+                <button type="button" class="ws-tab" id="tabBtnVipChat" onclick="switchWorkspaceTab('vipchat', this)">💬 VIP-Anträge <span id="vipChatBadge" style="display:none;background:#c82333;color:#fff;border-radius:9px;padding:1px 7px;font-size:11px;margin-left:4px;"></span></button>
                 <button type="button" class="ws-tab" id="tabBtnRes" onclick="switchWorkspaceTab('res', this)">📅 Reservierungen</button>
             </nav>
             <div class="ws-actions">
@@ -309,6 +310,12 @@
                 <div id="svipList" class="admin-scroll-list"></div>
             </section>
 
+            <section id="panel-vipchat" class="ws-panel">
+                <div class="section-header-row"><h3>💬 VIP-Anträge &amp; Chat</h3><button type="button" class="btn-nav-outline" onclick="loadVipChat()">Aktualisieren</button></div>
+                <p class="muted-small">Neue Anträge kommen auch in den Discord-Kanal (mit Buttons). Hier schreibst du direkt mit dem Antragsteller. Über „Akzeptieren“ setzt die Führungsebene die VIP-Stufe beim Kunden.</p>
+                <div id="vipChatList"></div>
+            </section>
+
             <section id="panel-kitchen" class="ws-panel">
                 <div class="section-header-row"><h3>Küche & Bestellungen</h3></div>
                 <div id="kitchenOrdersGrid" class="kitchen-grid"></div>
@@ -340,10 +347,10 @@
     <!-- ZENTRALE BENACHRICHTIGUNG -->
     <div class="modal-backdrop" id="centerNotificationModal">
         <div class="modal-box" style="max-width: 520px; border-top: 4px solid var(--accent-red); text-align: center; padding: 40px;">
-            <span class="eyebrow-red" style="font-size: 13px; letter-spacing: 3px; margin-bottom: 12px;">🚨 NEUE RESERVIERUNG EINGETROFFEN 🚨</span>
+            <span id="centerAlertEyebrow" class="eyebrow-red" style="font-size: 13px; letter-spacing: 3px; margin-bottom: 12px;">🚨 NEUE RESERVIERUNG EINGETROFFEN 🚨</span>
             <h3 id="centerAlertTitle" style="font-family: var(--font-serif); font-size: 36px; margin-bottom: 15px; color: #fff;">Tisch-Reservierung</h3>
             <p id="centerAlertText" style="font-size: 15px; color: #ddd; line-height: 1.8; margin-bottom: 30px; white-space: pre-line; background: rgba(255,255,255,0.03); padding: 20px; border-radius: 6px;"></p>
-            <button type="button" class="btn-red full-width" style="padding: 16px; font-size: 14px;" onclick="closeCenterNotification()">VERSTANDEN & SCHLIESSEN</button>
+            <button type="button" class="btn-red full-width" style="padding: 16px; font-size: 14px;" onclick="closeCenterNotification()">VERSTANDEN &amp; SCHLIESSEN</button><div id="centerAlertMore" class="muted-small" style="margin-top:10px;"></div>
         </div>
     </div>
 

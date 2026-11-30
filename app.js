@@ -556,18 +556,21 @@ async function submitVipApplication(event) {
             body: JSON.stringify({
                 username: currentCustomer.username,
                 phone: phone,
-                tier: selectedVipTier
+                tier: selectedVipTier,
+                password: (function () { try { return sessionStorage.getItem('soulSushiPw') || ''; } catch (e) { return ''; } })()
             })
         });
 
         if (!res.ok) {
-            throw new Error('Fehler');
+            let msg = 'Fehler';
+            try { msg = (await res.json()).error || msg; } catch (e) {}
+            throw new Error(msg);
         }
 
         closeVipApplyModal();
 
         showToast(
-            '🎉 VIP-Antrag erfolgreich eingereicht! Die Leitungsebene wurde informiert.'
+            '🎉 VIP-Antrag eingereicht! Das Team meldet sich im Chat – du findest ihn in deinem Profil unter „VIP-Anträge“.'
         );
 
         if (phoneInput) {
@@ -576,7 +579,7 @@ async function submitVipApplication(event) {
 
     } catch (err) {
         console.error('VIP-Antragsfehler:', err);
-        showToast('❌ Fehler beim Einreichen.');
+        showToast('❌ ' + (err && err.message && err.message !== 'Fehler' ? err.message : 'Fehler beim Einreichen.'));
     }
 }
 

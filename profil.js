@@ -26,7 +26,7 @@
     if (!me || !pw) { $('loginBox').hidden = false; return; }
     $('loginBox').hidden = true; $('profile').hidden = false; $('logoutBtn').hidden = false;
     renderHero();
-    await Promise.all([loadAdvent(), loadAppts()]);
+    await Promise.all([loadAdvent(), loadAppts(), loadVip()]);
     renderAll();
   }
 
@@ -99,7 +99,7 @@
     const ab = $('adventBadge'); ab.hidden = !readyCount; ab.textContent = readyCount;
     const pb = $('prizeBadge'); pb.hidden = !open.length; pb.textContent = open.length;
 
-    renderDoors(doors); renderPrizes(opened); renderAppts();
+    renderDoors(doors); renderPrizes(opened); renderAppts(); renderVip();
   }
 
   function renderDoors(doors) {
@@ -149,10 +149,61 @@
   function go(tab) {
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.pf-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+    if (tab === 'vip') { vipSig = ''; renderVip(); markVipSeen(); }
   }
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); });
   document.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t) go(t.dataset.go); });
   if (location.hash === '#advent') setTimeout(() => go('advent'), 0);
+
+
+  // ===== VIP-Anträge mit Chat =====
+  let vipReqs = [], vipSig = '';
+  async function loadVip() {
+    try { vipReqs = (await post('/api/vip/requests/mine', { username: me.username, password: pw })).requests || []; }
+    catch (e) { vipReqs = []; }
+  }
+  const seenKey = () => 'vipSeen:' + me.username;
+  function getSeen() { try { return JSON.parse(localStorage.getItem(seenKey()) || '{}'); } catch (e) { return {}; } }
+  function lastTeamId(r) { return r.messages.filter(m => m.sender !== 'customer').reduce((a, m) => Math.max(a, m.id), 0); }
+  function updateVipBadge() {
+    const seen = getSeen(), active = document.querySelector('#tabs .active');
+    const unread = vipReqs.filter(r => lastTeamId(r) > (seen[r.id] || 0)).length;
+    const b = $('vipBadge'); b.hidden = !unread || (active && active.dataset.tab === 'vip'); b.textContent = unread;
+  }
+  function markVipSeen() {
+    const seen = getSeen(); vipReqs.forEach(r => { seen[r.id] = lastTeamId(r); });
+    try { localStorage.setItem(seenKey(), JSON.stringify(seen)); } catch (e) {}
+    $('vipBadge').hidden = true;
+  }
+  function renderVip() {
+    const box = $('vipList');
+    if (!vipReqs.length) { box.innerHTML = '<p class="pf-small">Du hast noch keinen VIP-Antrag gestellt.</p>'; vipSig = ''; updateVipBadge(); return; }
+    const sig = JSON.stringify(vipReqs.map(r => [r.id, r.status, r.messages.length, lastTeamId(r)]));
+    if (sig !== vipSig) {
+      const drafts = {}; box.querySelectorAll('input[data-req]').forEach(i => drafts[i.dataset.req] = i.value);
+      const cls = { Offen: 'open', Akzeptiert: 'ok', Warteliste: 'open', Abgelehnt: '' };
+      box.innerHTML = vipReqs.map(r => `
+        <div class="vc" data-id="${r.id}">
+          <div class="vc-head"><div><b>${esc(r.tier)}</b><div class="pf-small pf-dim">Antrag #${r.id} · ${fmtDate(r.createdAt)}</div></div><span class="pf-tag ${cls[r.status] || ''}">${esc(r.status)}</span></div>
+          <div class="vc-msgs">${r.messages.map(m => `<div class="vc-b ${m.sender === 'customer' ? 'me' : m.sender}"><small>${m.sender === 'customer' ? 'Du' : esc(m.author || 'Team')}</small>${esc(m.body)}</div>`).join('')}</div>
+          <div class="vc-form"><input type="text" maxlength="1000" placeholder="Nachricht an das Team …" data-req="${r.id}" value="${esc(drafts[r.id] || '')}"><button type="button" class="btn-red" data-send="${r.id}">Senden</button></div>
+        </div>`).join('');
+      box.querySelectorAll('.vc-msgs').forEach(m => m.scrollTop = m.scrollHeight);
+      vipSig = sig;
+    }
+    updateVipBadge();
+    if ($('tab-vip').classList.contains('active')) markVipSeen();
+  }
+  async function sendVip(id) {
+    const inp = document.querySelector(`input[data-req="${id}"]`); if (!inp || !inp.value.trim()) return;
+    try {
+      await post('/api/vip/chat/send', { username: me.username, password: pw, requestId: id, body: inp.value.trim() });
+      inp.value = ''; await loadVip(); vipSig = ''; renderVip();
+    } catch (e) { toast('❌ ' + e.message); }
+  }
+  $('vipList').addEventListener('click', e => { const b = e.target.closest('[data-send]'); if (b) sendVip(b.dataset.send); });
+  $('vipList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.req) sendVip(e.target.dataset.req); });
+  setInterval(async () => { if (me && pw && !document.hidden) { await loadVip(); renderVip(); } }, 8000);
 
   start();
 })();

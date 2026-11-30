@@ -81,7 +81,22 @@
     await addSpecialVip(d, b);
     return wrap(d);
   });
-  route('POST', '/api/vip/apply', async b => wrap(await rpc('api_vip_apply', { p_username: b.username, p_phone: b.phone, p_tier: b.tier })));
+  // VIP-Anträge laufen jetzt über den Chat-Weg (api_vip_request_create) + Discord-Bot; die alte api_vip_apply wird nicht mehr genutzt.
+  route('POST', '/api/vip/apply', async b => wrap(await rpc('api_vip_request_create', { p_username: b.username, p_password: b.password, p_phone: b.phone, p_tier: b.tier })));
+  route('POST', '/api/vip/requests/mine', async b => wrap(await rpc('api_vip_requests_mine', { p_username: b.username, p_password: b.password })));
+  route('POST', '/api/vip/chat/send', async b => wrap(await rpc('api_vip_chat_send', { p_username: b.username, p_password: b.password, p_request_id: Number(b.requestId), p_body: b.body })));
+  route('POST', '/api/staff/vipchat', async () => {
+    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
+    return wrap(await rpc('api_staff_vip_requests', { p_token: token }));
+  });
+  route('POST', '/api/staff/vipchat/send', async b => {
+    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
+    return wrap(await rpc('api_staff_vip_chat_send', { p_token: token, p_request_id: Number(b.requestId), p_body: b.body, p_by: b.by || '' }));
+  });
+  route('POST', '/api/staff/vipchat/decide', async b => {
+    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
+    return wrap(await rpc('api_staff_vip_decide', { p_token: token, p_request_id: Number(b.requestId), p_status: b.status, p_by: b.by || '' }));
+  });
 
   // Termine (Kunde: anfragen / eigene ansehen)
   route('POST', '/api/appointments', async b => wrap(await rpc('api_appointment_create', { p_username: b.username || '', p_password: b.password || '', p: b })));

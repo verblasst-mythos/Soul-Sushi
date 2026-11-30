@@ -48,6 +48,7 @@
             <button type="button" class="active" data-tab="overview">Übersicht</button>
             <button type="button" data-tab="advent">Adventskalender <span class="pf-badge" id="adventBadge" hidden></span></button>
             <button type="button" data-tab="prizes">Gewinne <span class="pf-badge" id="prizeBadge" hidden>0</span></button>
+            <button type="button" data-tab="vip">VIP-Anträge <span class="pf-badge" id="vipBadge" hidden></span></button>
             <button type="button" data-tab="appts">Termine</button>
         </nav>
 
@@ -86,6 +87,14 @@
                 <h2>Meine Gewinne</h2>
                 <p class="pf-small pf-dim">Zeig den Code im Restaurant einem Mitarbeiter – er findet deinen Gewinn in seiner Übersicht und löst ihn ein.</p>
                 <div id="prizeList"></div>
+            </div>
+        </section>
+
+        <section class="pf-panel" id="tab-vip">
+            <div class="pf-card">
+                <h2>Meine VIP-Anträge</h2>
+                <p class="pf-small pf-dim">Hier chattest du direkt mit dem Team zu deinem Antrag. Einen neuen Antrag stellst du im <a href="index.html#vip" style="color:var(--gold)">VIP-Club</a>.</p>
+                <div id="vipList"></div>
             </div>
         </section>
 
