@@ -1923,9 +1923,10 @@ function showToast(msg) {
     }, 4000);
 }
 
-// ===== Team-Popups: bei JEDEM neuen Ereignis, solange die Seite offen und angemeldet ist =====
-const popupQueue = [];
-let popupOpen = false;
+// ===== Team-Meldungen: alle neuen Ereignisse sammeln sich in EINER Liste (kein ständiges Aufpoppen) =====
+let notifList = [];
+let notifSeq = 0;
+let lastBeep = 0;
 const baseTitle = document.title;
 
 function beep() {
@@ -1938,23 +1939,34 @@ function beep() {
 }
 
 function showTeamPopup(eyebrow, title, text) {
-    popupQueue.push({ eyebrow, title, text });
-    if (!popupOpen) nextPopup();
+    notifList.unshift({ id: ++notifSeq, eyebrow, title, text, at: new Date() });
+    renderNotifList();
+    const modal = document.getElementById('centerNotificationModal');
+    if (modal) modal.classList.add('open');
+    // höchstens ein Signalton alle 3 Sekunden, auch wenn mehrere Meldungen gleichzeitig kommen
+    if (Date.now() - lastBeep > 3000) { lastBeep = Date.now(); beep(); }
 }
 
-function nextPopup() {
-    const modal = document.getElementById('centerNotificationModal');
-    const item = popupQueue.shift();
-    if (!modal || !item) { popupOpen = false; document.title = baseTitle; return; }
-    popupOpen = true;
-    document.getElementById('centerAlertEyebrow').textContent = item.eyebrow;
-    document.getElementById('centerAlertTitle').textContent = item.title;
-    document.getElementById('centerAlertText').textContent = item.text;
-    const more = document.getElementById('centerAlertMore');
-    if (more) more.textContent = popupQueue.length ? `+ ${popupQueue.length} weitere Meldung(en) warten` : '';
-    modal.classList.add('open');
-    document.title = '🔔 Neu – ' + baseTitle;
-    beep();
+function renderNotifList() {
+    const box = document.getElementById('notifList');
+    if (!box) return;
+    const n = notifList.length;
+    document.title = n ? `🔔 (${n}) ` + baseTitle : baseTitle;
+    const head = document.getElementById('notifCount');
+    if (head) head.textContent = n === 1 ? '1 neue Meldung' : n + ' neue Meldungen';
+    box.innerHTML = notifList.map(it => `
+        <div class="notif-item">
+            <button type="button" class="notif-x" title="Entfernen" onclick="dismissNotif(${it.id})">×</button>
+            <div class="notif-eyebrow">${escHtml(it.eyebrow)} · ${it.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</div>
+            <div class="notif-title">${escHtml(it.title)}</div>
+            <div class="notif-text">${escHtml(it.text)}</div>
+        </div>`).join('');
+}
+
+function dismissNotif(id) {
+    notifList = notifList.filter(x => x.id !== id);
+    if (!notifList.length) return closeCenterNotification();
+    renderNotifList();
 }
 
 function showCenterAlert(text) {
@@ -1964,8 +1976,8 @@ function showCenterAlert(text) {
 function closeCenterNotification() {
     const modal = document.getElementById('centerNotificationModal');
     if (modal) modal.classList.remove('open');
-    popupOpen = false;
-    if (popupQueue.length) setTimeout(nextPopup, 150); else document.title = baseTitle;
+    notifList = [];
+    document.title = baseTitle;
 }
 
 // Erkennt neue Einträge (Reservierung, Bestellung, Terminanfrage, alter VIP-Antrag) an ihrer ID
@@ -2235,6 +2247,7 @@ function renderVipChat() {
                 <button type="button" class="btn-white" style="padding:6px 10px;font-size:11px;background:#2ecc71;color:#fff;" onclick="decideVip(${r.id}, 'Akzeptiert')">Akzeptieren</button>
                 <button type="button" class="btn-white" style="padding:6px 10px;font-size:11px;background:#e67e22;color:#fff;" onclick="decideVip(${r.id}, 'Warteliste')">Warteliste</button>
                 <button type="button" class="btn-red" style="padding:6px 10px;font-size:11px;" onclick="decideVip(${r.id}, 'Abgelehnt')">Ablehnen</button>
+                ${r.status === 'Abgelehnt' ? `<button type="button" class="btn-nav-outline" style="padding:6px 10px;font-size:11px;" onclick="deleteVipRequest(${r.id})">🗑️ Löschen</button>` : ''}
                 ${needsGrant ? `<button type="button" class="btn-nav-outline" style="padding:6px 10px;font-size:11px;" onclick="grantVipFromRequest(${r.id})">👑 ${escHtml(r.tier)} jetzt beim Kunden eintragen</button>` : ''}
             </div>` : ''}
         </div>`;
@@ -2270,6 +2283,38 @@ async function decideVip(id, status) {
             const r = vipChat.find(x => x.id === id);
             if (r && await showActionConfirm('VIP jetzt eintragen?', `${r.tier} direkt beim Kunden ${r.username} eintragen?`, 'Eintragen')) grantVipFromRequest(id);
         }
+    } catch (err) { showToast('❌ ' + err.message); }
+}
+
+async function deleteVipRequest(id) {
+    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
+    if (!isManagementUser(currentUser)) return showToast('❌ Nur Führungsebene');
+    const ok = await showActionConfirm('Antrag löschen?', 'Der abgelehnte Antrag samt Chat wird dauerhaft entfernt.', 'Ja, löschen');
+    if (!ok) return;
+    try {
+        const res = await fetch('/api/staff/vipchat/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ requestId: id }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Löschen fehlgeschlagen');
+        showToast('🗑️ Antrag gelöscht');
+        await loadVipChat();
+    } catch (err) { showToast('❌ ' + err.message); }
+}
+
+async function deleteRejectedVipRequests() {
+    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
+    if (!isManagementUser(currentUser)) return showToast('❌ Nur Führungsebene');
+    const count = vipChat.filter(r => r.status === 'Abgelehnt').length;
+    if (!count) return showToast('Keine abgelehnten Anträge vorhanden.');
+    const ok = await showActionConfirm('Alle abgelehnten löschen?', `${count} abgelehnte Anträge samt Chat werden dauerhaft entfernt.`, 'Ja, alle löschen');
+    if (!ok) return;
+    try {
+        const res = await fetch('/api/staff/vipchat/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ onlyRejected: true }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Löschen fehlgeschlagen');
+        showToast('🗑️ Abgelehnte Anträge gelöscht');
+        await loadVipChat();
     } catch (err) { showToast('❌ ' + err.message); }
 }
 

@@ -98,6 +98,11 @@
     return wrap(await rpc('api_staff_vip_decide', { p_token: token, p_request_id: Number(b.requestId), p_status: b.status, p_by: b.by || '' }));
   });
 
+  route('POST', '/api/staff/vipchat/delete', async b => {
+    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
+    return wrap(await rpc('api_staff_vip_delete', { p_token: token, p_request_id: b.requestId ? Number(b.requestId) : null, p_only_rejected: !!b.onlyRejected }));
+  });
+
   // Termine (Kunde: anfragen / eigene ansehen)
   route('POST', '/api/appointments', async b => wrap(await rpc('api_appointment_create', { p_username: b.username || '', p_password: b.password || '', p: b })));
   route('POST', '/api/appointments/mine', async b => wrap(await rpc('api_my_appointments', { p_username: b.username, p_password: b.password })));

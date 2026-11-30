@@ -101,3 +101,12 @@ body.staff-page-body { background: transparent; }
 .kpi-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, var(--red), var(--gold)); opacity: .7; }
 .pos-btn:hover { background: linear-gradient(150deg, rgba(255,255,255,.18), rgba(255,255,255,.06)); }
 .modal-box h3::after { content: ''; display: block; width: 44px; height: 3px; margin-top: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--red), var(--gold)); }
+
+/* ---------- Meldungsliste (alle neuen Ereignisse in einem Fenster) ---------- */
+.notif-list { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding-right: 4px; }
+.notif-item { position: relative; text-align: left; padding: 12px 40px 12px 14px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.notif-eyebrow { font-size: 11px; letter-spacing: .08em; color: #f5c77e; margin-bottom: 3px; }
+.notif-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.notif-text { font-size: 13px; color: #ddd; line-height: 1.6; white-space: pre-line; word-break: break-word; }
+.notif-x { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+.notif-x:hover { background: rgba(200,35,51,.6); }

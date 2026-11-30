@@ -311,7 +311,7 @@
             </section>
 
             <section id="panel-vipchat" class="ws-panel">
-                <div class="section-header-row"><h3>💬 VIP-Anträge &amp; Chat</h3><button type="button" class="btn-nav-outline" onclick="loadVipChat()">Aktualisieren</button></div>
+                <div class="section-header-row"><h3>💬 VIP-Anträge &amp; Chat</h3><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn-nav-outline" onclick="deleteRejectedVipRequests()">🗑️ Alle abgelehnten löschen</button><button type="button" class="btn-nav-outline" onclick="loadVipChat()">Aktualisieren</button></div></div>
                 <p class="muted-small">Neue Anträge und Chat-Nachrichten werden auch im Discord-Kanal gemeldet. Hier schreibst du direkt mit dem Antragsteller. Über „Akzeptieren“ setzt die Führungsebene die VIP-Stufe beim Kunden.</p>
                 <div id="vipChatList"></div>
             </section>
@@ -346,11 +346,11 @@
 
     <!-- ZENTRALE BENACHRICHTIGUNG -->
     <div class="modal-backdrop" id="centerNotificationModal">
-        <div class="modal-box" style="max-width: 520px; border-top: 4px solid var(--accent-red); text-align: center; padding: 40px;">
-            <span id="centerAlertEyebrow" class="eyebrow-red" style="font-size: 13px; letter-spacing: 3px; margin-bottom: 12px;">🚨 NEUE RESERVIERUNG EINGETROFFEN 🚨</span>
-            <h3 id="centerAlertTitle" style="font-family: var(--font-serif); font-size: 36px; margin-bottom: 15px; color: #fff;">Tisch-Reservierung</h3>
-            <p id="centerAlertText" style="font-size: 15px; color: #ddd; line-height: 1.8; margin-bottom: 30px; white-space: pre-line; background: rgba(255,255,255,0.03); padding: 20px; border-radius: 6px;"></p>
-            <button type="button" class="btn-red full-width" style="padding: 16px; font-size: 14px;" onclick="closeCenterNotification()">VERSTANDEN &amp; SCHLIESSEN</button><div id="centerAlertMore" class="muted-small" style="margin-top:10px;"></div>
+        <div class="modal-box" style="max-width: 620px; border-top: 4px solid var(--accent-red); padding: 28px;">
+            <span class="eyebrow-red" style="font-size: 13px; letter-spacing: 3px; margin-bottom: 6px;">🔔 NEUE MELDUNGEN</span>
+            <h3 id="notifCount" style="font-family: var(--font-serif); font-size: 28px; margin-bottom: 14px; color: #fff;"></h3>
+            <div id="notifList" class="notif-list"></div>
+            <button type="button" class="btn-red full-width" style="padding: 14px; font-size: 14px; margin-top: 16px;" onclick="closeCenterNotification()">ALLE VERSTANDEN &amp; SCHLIESSEN</button>
         </div>
     </div>
 
