@@ -318,7 +318,16 @@ p { text-wrap: pretty; }
 .vip-card.legend { --tier: #c9a6ff; background: linear-gradient(150deg, rgba(62,36,104,.72), rgba(14,10,28,.9)); box-shadow: var(--shadow-lg), 0 0 90px -30px #8e5bff, var(--glass-hi); }
 .vip-price-text { font-size: 30px; }
 
-/* Navigation: alle Punkte (inkl. 🎄 Advent und 👤 Mitarbeiter) sichtbar halten */
-.main-nav { flex: 0 1 auto; min-width: 0; }
-@media (max-width: 1750px) { .main-nav a { padding: 8px 9px; font-size: 13px; } .brand-text span { letter-spacing: .22em; } }
-@media (max-width: 1500px) { .main-nav a { padding: 8px 7px; font-size: 12.5px; } .header-actions .btn-nav-outline, .header-actions .btn-red { padding: 8px 12px; font-size: 13px; } }
+/* Navigation als Slider: wischen/ziehen, Pfeile, weiche Ränder */
+.nav-slider { position: relative; display: flex; min-width: 0; flex: 0 1 auto; }
+.nav-slider .main-nav { min-width: 0; max-width: 100%; cursor: grab; scroll-behavior: smooth; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%); }
+.nav-slider.dragging .main-nav { cursor: grabbing; scroll-behavior: auto; user-select: none; }
+.nav-slider.can-prev .main-nav { --fl: 40px; }
+.nav-slider.can-next .main-nav { --fr: 40px; }
+.nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; display: none; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--glass-border); background: rgba(20,22,40,.94); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; box-shadow: var(--glass-hi), 0 4px 14px rgba(0,0,0,.35); }
+.nav-arrow:hover { background: var(--red-deep); }
+.nav-prev { left: 3px; } .nav-next { right: 3px; }
+.nav-slider.can-prev .nav-prev, .nav-slider.can-next .nav-next { display: grid; }
