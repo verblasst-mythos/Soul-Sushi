@@ -84,8 +84,13 @@ function populateLoginDropdown() {
     // Absichtlich leer: Die Namen der Mitarbeiter werden beim Login nicht vorgeschlagen.
 }
 
+function isDeveloperUser(user) {
+    return !!user && String(user.role || '').toLowerCase().includes('developer');
+}
+
 function isManagementUser(user) {
     if (!user || !appState) return false;
+    if (isDeveloperUser(user)) return true;               // Developer sieht und darf alles
 
     const defaultMgmt = [
         'Geschäftsführung',
@@ -2150,7 +2155,7 @@ async function revokeSvip(id) {
 const VIP_BLOCKED_WORDS = ['azubi', 'kellner', 'koch'];   // Teil des Rangnamens, Groß/Klein egal (trifft z. B. auch „Sushi-Koch“)
 function isVipBlocked(user) {
     if (!user) return true;
-    if (isManagementUser(user)) return false;             // Führungsebene darf immer
+    if (isDeveloperUser(user) || isManagementUser(user)) return false;   // Developer und Führungsebene dürfen immer
     const r = String(user.role || '').toLowerCase();
     return VIP_BLOCKED_WORDS.some(w => r.includes(w));
 }
@@ -2158,6 +2163,7 @@ function isVipBlocked(user) {
 const EHREN_VIP_WORDS = ['manager', 'geschäftsführung', 'geschäftsleitung'];
 function canEhrenVip(user) {
     if (!user) return false;
+    if (isDeveloperUser(user)) return true;
     const r = String(user.role || '').toLowerCase();
     return EHREN_VIP_WORDS.some(w => r.includes(w));
 }
