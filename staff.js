@@ -192,7 +192,7 @@ function switchWorkspaceTab(tabId, btn) {
 
     if (tabId === 'advent') loadAdventStaff();
     if (tabId === 'vipchat') { if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge'); loadVipChat(); }
-    if (tabId === 'svip') loadSvip();
+    if (tabId === 'svip') { if (!canEhrenVip(currentUser)) return showToast('❌ Ehren-VIP nur für Manager und Geschäftsführung'); loadSvip(); }
 
     const target = document.getElementById(`panel-${tabId}`);
 
@@ -2031,7 +2031,7 @@ function renderAdventStaff() {
             <div>
                 <strong>${escHtml(c.username)}</strong> · Türchen ${c.day}
                 <div style="color:#f5c77e;">${escHtml(c.title)}</div>
-                ${/VIP/.test(c.title) && !c.redeemedAt ? '<div class="muted-small" style="color:#f5c77e;">👑 Im Tab „Ehren-VIP“: Stufe „Silber VIP“, 7 Tage eintragen (endet automatisch).</div>' : ''}
+                ${/VIP/.test(c.title) && !c.redeemedAt ? '<div class="muted-small" style="color:#f5c77e;">👑 Manager/Geschäftsführung: Tab „Ehren-VIP“, Stufe „Silber VIP“, 7 Tage eintragen (endet automatisch, nur Manager/Geschäftsführung).</div>' : ''}
                 <div class="muted-small">Code <strong>${escHtml(c.code)}</strong> · geöffnet ${new Date(c.openedAt).toLocaleString('de-DE')}${c.redeemedAt ? ' · eingelöst ' + new Date(c.redeemedAt).toLocaleString('de-DE') : ''}</div>
             </div>
             <button type="button" class="${c.redeemedAt ? 'btn-nav-outline' : 'btn-red'}" onclick="redeemAdvent(${Number(c.id)}, ${c.redeemedAt ? 'false' : 'true'})">${c.redeemedAt ? 'Zurücknehmen' : 'Einlösen'}</button>
@@ -2066,6 +2066,7 @@ function svipPreset() {
 }
 
 async function loadSvip() {
+    if (!canEhrenVip(currentUser)) return showToast('❌ Ehren-VIP nur für Manager und Geschäftsführung');
     const dl = document.getElementById('svipCustomers');
     if (dl) dl.innerHTML = (appState.customers || []).map(c => `<option value="${escHtml(c.username)}"></option>`).join('');
     const box = document.getElementById('svipList');
@@ -2095,6 +2096,7 @@ function renderSvip() {
 }
 
 async function grantSvip() {
+    if (!canEhrenVip(currentUser)) return showToast('❌ Ehren-VIP nur für Manager und Geschäftsführung');
     const typed = document.getElementById('svipUser').value.trim();
     if (!typed) return showToast('Bitte einen Kunden angeben');
     const known = (appState.customers || []).find(c => String(c.username).toLowerCase() === typed.toLowerCase());
@@ -2119,6 +2121,7 @@ async function grantSvip() {
 }
 
 async function revokeSvip(id) {
+    if (!canEhrenVip(currentUser)) return showToast('❌ Ehren-VIP nur für Manager und Geschäftsführung');
     if (!await showActionConfirm('VIP entziehen?', 'Der Kunde verliert dieses VIP sofort.', 'Entziehen')) return;
     try {
         const res = await fetch('/api/staff/svip/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
@@ -2139,9 +2142,18 @@ function isVipBlocked(user) {
     const r = String(user.role || '').toLowerCase();
     return VIP_BLOCKED_WORDS.some(w => r.includes(w));
 }
+// Ehren-VIP (nicht käuflich) darf nur Manager und Geschäftsführung/-leitung vergeben, sehen und entziehen
+const EHREN_VIP_WORDS = ['manager', 'geschäftsführung', 'geschäftsleitung'];
+function canEhrenVip(user) {
+    if (!user) return false;
+    const r = String(user.role || '').toLowerCase();
+    return EHREN_VIP_WORDS.some(w => r.includes(w));
+}
 function applyVipAccess() {
     const btn = document.getElementById('tabBtnVipChat');
     if (btn) btn.style.display = isVipBlocked(currentUser) ? 'none' : '';
+    const sb = document.getElementById('tabBtnSvip');
+    if (sb) sb.style.display = canEhrenVip(currentUser) ? '' : 'none';
 }
 
 // ===== VIP-Anträge mit Chat (Team) =====
