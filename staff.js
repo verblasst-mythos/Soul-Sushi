@@ -191,7 +191,7 @@ function switchWorkspaceTab(tabId, btn) {
     if (btn) btn.classList.add('active');
 
     if (tabId === 'advent') loadAdventStaff();
-    if (tabId === 'vipchat') loadVipChat();
+    if (tabId === 'vipchat') { if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge'); loadVipChat(); }
     if (tabId === 'svip') loadSvip();
 
     const target = document.getElementById(`panel-${tabId}`);
@@ -448,6 +448,7 @@ async function deleteDiscount(id) {
 }
 
 function renderAllViews() {
+    applyVipAccess();
     if (!appState || !currentUser) return;
 
     const canManage = isManagementUser(currentUser);
@@ -578,7 +579,9 @@ function renderAllViews() {
         // VIP Anträge Verwaltung
         const vipAppsEl = document.getElementById('adminVipAppsList');
 
-        if (vipAppsEl && appState.vipApplications) {
+        if (vipAppsEl && isVipBlocked(currentUser)) {
+            vipAppsEl.innerHTML = '<p style="color:#888;">Kein Zugriff.</p>';
+        } else if (vipAppsEl && appState.vipApplications) {
             vipAppsEl.innerHTML = appState.vipApplications.length === 0
                 ? '<p style="color:#888;">Keine offenen VIP-Anträge.</p>'
                 : appState.vipApplications.map(app => `
@@ -1981,6 +1984,7 @@ function checkNewEvents(state) {
     defs.forEach(([key]) => { cur[key] = new Set((state[key] || []).map(evtKey)); });
     if (seenEvt && currentUser) {
         defs.forEach(([key, eyebrow, title, fmt]) => {
+            if (key === 'vipApplications' && isVipBlocked(currentUser)) return;
             (state[key] || []).filter(x => !seenEvt[key].has(evtKey(x))).reverse()
                 .forEach(x => showTeamPopup(eyebrow, title, fmt(x)));
         });
@@ -2126,6 +2130,20 @@ async function revokeSvip(id) {
 }
 
 
+
+// ===== Zugriff auf VIP-Anträge: Azubi, Kellner und Köche dürfen sie weder sehen noch bearbeiten (auch nicht den Chat) =====
+const VIP_BLOCKED_WORDS = ['azubi', 'kellner', 'koch'];   // Teil des Rangnamens, Groß/Klein egal (trifft z. B. auch „Sushi-Koch“)
+function isVipBlocked(user) {
+    if (!user) return true;
+    if (isManagementUser(user)) return false;             // Führungsebene darf immer
+    const r = String(user.role || '').toLowerCase();
+    return VIP_BLOCKED_WORDS.some(w => r.includes(w));
+}
+function applyVipAccess() {
+    const btn = document.getElementById('tabBtnVipChat');
+    if (btn) btn.style.display = isVipBlocked(currentUser) ? 'none' : '';
+}
+
 // ===== VIP-Anträge mit Chat (Team) =====
 let vipChat = [];
 let vipChatSig = '';
@@ -2140,6 +2158,7 @@ async function fetchVipChat() {
 }
 
 async function loadVipChat() {
+    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
     const box = document.getElementById('vipChatList');
     try {
         vipChat = await fetchVipChat();
@@ -2152,7 +2171,7 @@ async function loadVipChat() {
 
 // läuft im Hintergrund (alle 8 s) und meldet neue Anträge / Kunden-Nachrichten per Popup
 async function pollVipChat() {
-    if (!currentUser || vipChatBusy || document.hidden) return;
+    if (!currentUser || isVipBlocked(currentUser) || vipChatBusy || document.hidden) return;
     vipChatBusy = true;
     try {
         const list = await fetchVipChat();
@@ -2179,6 +2198,7 @@ setInterval(pollVipChat, 8000);
 function renderVipChat() {
     const box = document.getElementById('vipChatList');
     if (!box) return;
+    if (isVipBlocked(currentUser)) { box.innerHTML = '<p style="color:#888;">Kein Zugriff.</p>'; return; }
     const sig = JSON.stringify(vipChat.map(r => [r.id, r.status, r.messages.length]));
     if (sig === vipChatSig && box.innerHTML) return;
     vipChatSig = sig;
@@ -2211,6 +2231,7 @@ function renderVipChat() {
 }
 
 async function sendVipChat(id) {
+    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
     const inp = document.querySelector(`input[data-vcreq="${id}"]`);
     if (!inp || !inp.value.trim()) return;
     try {
@@ -2224,6 +2245,7 @@ async function sendVipChat(id) {
 }
 
 async function decideVip(id, status) {
+    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
     if (!isManagementUser(currentUser)) return showToast('❌ Nur Führungsebene');
     try {
         const res = await fetch('/api/staff/vipchat/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -2240,6 +2262,7 @@ async function decideVip(id, status) {
 }
 
 async function grantVipFromRequest(id) {
+    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
     if (!isManagementUser(currentUser)) return showToast('❌ Nur Führungsebene');
     const r = vipChat.find(x => x.id === id);
     const c = r && (appState.customers || []).find(x => String(x.username).toLowerCase() === String(r.username).toLowerCase());
