@@ -317,3 +317,8 @@ p { text-wrap: pretty; }
 /* Soul Legend VIP (nicht käuflich) */
 .vip-card.legend { --tier: #c9a6ff; background: linear-gradient(150deg, rgba(62,36,104,.72), rgba(14,10,28,.9)); box-shadow: var(--shadow-lg), 0 0 90px -30px #8e5bff, var(--glass-hi); }
 .vip-price-text { font-size: 30px; }
+
+/* Navigation: alle Punkte (inkl. 🎄 Advent und 👤 Mitarbeiter) sichtbar halten */
+.main-nav { flex: 0 1 auto; min-width: 0; }
+@media (max-width: 1750px) { .main-nav a { padding: 8px 9px; font-size: 13px; } .brand-text span { letter-spacing: .22em; } }
+@media (max-width: 1500px) { .main-nav a { padding: 8px 7px; font-size: 12.5px; } .header-actions .btn-nav-outline, .header-actions .btn-red { padding: 8px 12px; font-size: 13px; } }
