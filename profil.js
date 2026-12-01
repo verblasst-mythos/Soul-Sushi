@@ -106,11 +106,11 @@
     if (!advent) { $('doors').innerHTML = ''; return; }
     $('adventInfo').textContent = advent.today === 0 ? 'Der Kalender startet am 1. Dezember – dann öffnet sich jeden Tag ein neues Türchen.'
       : advent.today > 24 ? 'Der Adventskalender ist beendet. Frohe Weihnachten!'
-      : 'Jedes Türchen steckt einen Gewinn. Verpasste Türchen kannst du bis zum 24. nachträglich öffnen.';
+      : 'Jedes Türchen steckt einen Zufallsgewinn – bei jedem Kunden anders, mal klein, mal selten. Verpasste Türchen kannst du bis zum 24. nachträglich öffnen.';
     $('doors').innerHTML = doors.map(d => {
       const cls = d.opened ? 'open' + (d.redeemed ? ' done' : '') : d.canOpen ? 'ready' : 'locked';
       const lbl = d.opened ? esc(d.title) : d.canOpen ? 'Jetzt öffnen' : 'Noch zu';
-      return `<button type="button" class="pf-door ${cls}${d.kind === 'grand' ? ' grand' : ''}" data-day="${d.day}" ${d.canOpen || d.opened ? '' : 'aria-disabled="true"'}><span class="n">${d.day}</span><span class="s">${lbl}</span></button>`;
+      return `<button type="button" class="pf-door ${cls}${d.kind === 'grand' ? ' grand' : ''}${d.opened && d.tier ? ' t' + d.tier : ''}" data-day="${d.day}" ${d.canOpen || d.opened ? '' : 'aria-disabled="true"'}><span class="n">${d.day}</span><span class="s">${lbl}</span></button>`;
     }).join('');
   }
 
@@ -136,7 +136,7 @@
     if (!d || (!d.canOpen && !d.opened)) return toast(`🔒 Türchen ${day} ist noch zu.`);
     try {
       const r = d.opened ? d : await post('/api/advent/open', { username: me.username, password: pw, day });
-      $('rvDay').textContent = `Türchen ${day}`; $('rvTitle').textContent = r.title;
+      $('rvDay').textContent = `Türchen ${day}` + (r.tier ? ' · ' + ['', 'Gewöhnlich', 'Ungewöhnlich', 'Selten', 'Legendär'][r.tier] : ''); $('rvTitle').textContent = r.title;
       $('rvDescr').textContent = r.descr; document.querySelector('#reveal .pf-gift').textContent = r.kind === 'vip' ? '👑' : r.kind === 'grand' ? '🏆' : '🎁'; $('rvCode').textContent = r.code;
       $('reveal').hidden = false;
       if (!d.opened) { await loadAdvent(); renderAll(); }

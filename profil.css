@@ -57,6 +57,8 @@
 .pf-door.open .s{color:var(--gold);text-transform:none;letter-spacing:0;font-size:12px}
 .pf-door.done .s::after{content:" ✓";color:var(--jade)}
 .pf-door.grand .n{color:var(--gold)}
+.pf-door.t3{border-color:#7fb4ff;box-shadow:0 0 12px rgba(127,180,255,.25)}
+.pf-door.t4{border-color:var(--gold);box-shadow:0 0 16px rgba(245,199,126,.45)}
 @keyframes pfPulse{0%{box-shadow:0 0 0 0 rgba(245,199,126,.45)}70%{box-shadow:0 0 0 12px rgba(245,199,126,0)}100%{box-shadow:0 0 0 0 rgba(245,199,126,0)}}
 
 .pf-row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--glass-border-soft)}

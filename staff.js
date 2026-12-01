@@ -2056,7 +2056,7 @@ function renderAdventStaff() {
 
     const pb = document.getElementById('adventStaffPrizes');
     if (pb) pb.innerHTML = (adventStaffData.prizes || []).map(p =>
-        `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);"><strong>${p.day}.</strong> ${escHtml(p.title)} <span class="muted-small">– ${escHtml(p.descr)}</span></div>`).join('');
+        `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);"><strong>${['', 'Gewöhnlich', 'Ungewöhnlich', 'Selten', 'Legendär'][p.tier] || ''}</strong> · ${escHtml(p.title)} <span class="muted-small">– ${escHtml(p.descr)} · ${p.chance} %${p.minDay > 1 ? ' · ab ' + p.minDay + '. Dez.' : ''}</span></div>`).join('');
 }
 
 async function redeemAdvent(id, redeemed) {
