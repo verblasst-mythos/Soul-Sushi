@@ -100,6 +100,7 @@ function renderFrontend() {
 
     if (heroStatusSpan) {
         heroStatusSpan.textContent = isOpen ? 'GEÖFFNET' : 'GESCHLOSSEN';
+        heroStatusSpan.previousElementSibling?.classList.toggle('closed', !isOpen);
     }
 
     const activeStaffCount = appState.staff.filter(s => s.onDuty).length;
@@ -118,55 +119,122 @@ function renderFrontend() {
     updateCartCount();
 }
 
-function renderMenu() {
-    const tabsContainer = document.getElementById('menuTabsContainer');
-    const gridContainer = document.getElementById('menuGridContainer');
+// Favoriten werden nur auf diesem Gerät gespeichert
+const FAV_TAB = '♡ Favoriten';
+let favs = [];
+try { favs = JSON.parse(localStorage.getItem('soulFavs') || '[]').map(String); } catch (e) { favs = []; }
+let menuSig = '';
 
-    if (!tabsContainer || !gridContainer) return;
+const euro = v => Number(v || 0).toFixed(2).replace('.', ',') + ' €';
+
+function dishImage(d) {
+    const own = (window.SOUL_BILDER || {})[d.name];
+    const kanji = { 'Hauptspeisen': '膳', 'Getränke': '茶', 'Nachspeisen': '甘' }[d.category] || '鮨';
+    return `<span class="dish-kanji" aria-hidden="true">${kanji}</span>` +
+        (own ? `<img src="${escHtml(own)}" alt="${escHtml(d.name)}" loading="lazy" onerror="this.remove()">` : '');
+}
+
+function favButton(d) {
+    const on = favs.includes(String(d.id));
+    return `<button type="button" class="fav-btn${on ? ' on' : ''}" aria-pressed="${on}" aria-label="Favorit: ${escHtml(d.name)}" onclick="toggleFav(${Number(d.id)})">${on ? '♥' : '♡'}</button>`;
+}
+
+function toggleFav(id) {
+    const k = String(id);
+    favs = favs.includes(k) ? favs.filter(f => f !== k) : [...favs, k];
+    try { localStorage.setItem('soulFavs', JSON.stringify(favs)); } catch (e) {}
+    renderMenu();
+}
+
+function renderMenu() {
+    const tabs = document.getElementById('menuTabsContainer');
+    const grid = document.getElementById('menuGridContainer');
+    if (!tabs || !grid) return;
 
     const categories = [...new Set(appState.menu.map(m => m.category))];
+    const favDishes = appState.menu.filter(m => favs.includes(String(m.id)));
+    if (favDishes.length) categories.push(FAV_TAB);
+    if (!categories.includes(activeCategory)) activeCategory = categories[0] || null;
+    const dishes = activeCategory === FAV_TAB ? favDishes : appState.menu.filter(m => m.category === activeCategory);
 
-    if (!activeCategory && categories.length > 0) {
-        activeCategory = categories[0];
-    }
+    // Nur neu zeichnen, wenn sich etwas geändert hat (der Stand wird alle 5 s abgefragt)
+    const sig = JSON.stringify([categories, activeCategory, dishes, favs]);
+    if (sig === menuSig) return;
+    menuSig = sig;
 
-    tabsContainer.innerHTML = categories.map(cat => `
-        <button
-            type="button"
-            class="btn-nav-outline ${cat === activeCategory ? 'active' : ''}"
-            data-cat="${escHtml(cat)}"
-            onclick="selectMenuCategory(this.dataset.cat)"
-        >
-            ${escHtml(cat)}
-        </button>
-    `).join('');
+    tabs.innerHTML = categories.map(cat => `
+        <button type="button" class="btn-nav-outline ${cat === activeCategory ? 'active' : ''}" aria-pressed="${cat === activeCategory}"
+            data-cat="${escHtml(cat)}" onclick="selectMenuCategory(this.dataset.cat)">${escHtml(cat)}</button>`).join('');
 
-    const filteredDishes = appState.menu.filter(
-        m => m.category === activeCategory
-    );
-
-    gridContainer.innerHTML = filteredDishes.map(d => `
-        <div class="dish-card">
-            <div>
-                <div class="dish-top">
-                    <h4>${escHtml(d.name)}</h4>
-                    <strong class="dish-price">${d.price.toFixed(2).replace('.', ',')} €</strong>
-                </div>
-                <p class="dish-desc">${escHtml(d.desc || '')}</p>
+    grid.innerHTML = dishes.map(d => `
+        <article class="dish-card">
+            <div class="dish-media">
+                <button type="button" class="dish-open" aria-label="Details zu ${escHtml(d.name)}" onclick="openDish(${Number(d.id)})">${dishImage(d)}</button>
+                ${favButton(d)}
             </div>
+            <div class="dish-top"><h4>${escHtml(d.name)}</h4><strong class="dish-price">${euro(d.price)}</strong></div>
+            <p class="dish-desc">${escHtml(d.desc || '')}</p>
             <div class="dish-actions">
                 <div class="qty-stepper" role="group" aria-label="Menge ${escHtml(d.name)}">
-                    <button type="button" class="qty-btn" aria-label="Weniger" onclick="changeMenuQty(${d.id}, -1)">−</button>
-                    <span class="qty-val" id="menuQty-${d.id}">${menuQty[d.id] || 1}</span>
-                    <button type="button" class="qty-btn" aria-label="Mehr" onclick="changeMenuQty(${d.id}, 1)">+</button>
+                    <button type="button" class="qty-btn" aria-label="Weniger" onclick="changeMenuQty(${Number(d.id)}, -1)">−</button>
+                    <span class="qty-val" id="menuQty-${Number(d.id)}">${menuQty[d.id] || 1}</span>
+                    <button type="button" class="qty-btn" aria-label="Mehr" onclick="changeMenuQty(${Number(d.id)}, 1)">+</button>
                 </div>
-                <button type="button" class="btn-red" onclick="addToCart(${d.id})">
-                    In den Warenkorb
-                </button>
+                <button type="button" class="btn-red" onclick="addToCart(${Number(d.id)}); flyToCart(this)">In den Warenkorb</button>
             </div>
-        </div>
-    `).join('');
+        </article>`).join('');
 }
+
+function openDish(id) {
+    const d = appState.menu.find(m => m.id === id);
+    const box = document.getElementById('dishDetail');
+    if (!d || !box) return;
+    box.innerHTML = `
+        <div class="dish-media">${dishImage(d)}</div>
+        <h3 id="dishDetailTitle">${escHtml(d.name)}</h3>
+        <p class="dish-desc">${escHtml(d.desc || '')}</p>
+        <strong class="dish-price">${euro(d.price)}</strong>
+        <div class="dish-actions">
+            <div class="qty-stepper" role="group" aria-label="Menge">
+                <button type="button" class="qty-btn" aria-label="Weniger" onclick="detailQty(${Number(id)}, -1)">−</button>
+                <span class="qty-val" id="detailQtyVal">${menuQty[id] || 1}</span>
+                <button type="button" class="qty-btn" aria-label="Mehr" onclick="detailQty(${Number(id)}, 1)">+</button>
+            </div>
+            <button type="button" class="btn-red" onclick="addToCart(${Number(id)}); closeDish()">In den Warenkorb</button>
+        </div>
+        <button type="button" class="btn-nav-outline full-width" onclick="closeDish()">Schließen</button>`;
+    document.getElementById('dishModal').classList.add('open');
+    box.querySelector('.btn-red').focus();
+}
+
+function detailQty(id, delta) {
+    changeMenuQty(id, delta);
+    document.getElementById('detailQtyVal').textContent = menuQty[id];
+}
+
+function closeDish() {
+    document.getElementById('dishModal').classList.remove('open');
+}
+
+function flyToCart(from) {
+    const to = document.getElementById('cartCount');
+    if (!to || !from.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    const dot = document.createElement('i');
+    dot.className = 'fly-dot';
+    document.body.appendChild(dot);
+    dot.animate([
+        { transform: `translate(${a.left + a.width / 2}px, ${a.top}px)` },
+        { transform: `translate(${b.left}px, ${b.top}px) scale(.4)` }
+    ], { duration: 600, easing: 'ease-in' }).onfinish = () => dot.remove();
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    closeDish();
+    closeCartModal();
+    closeCustomerAuthModal();
+});
 
 const menuQty = {};
 
@@ -191,7 +259,7 @@ function renderTeam() {
         <div class="team-card">
             <div class="team-photo">
                 <img
-                    src="${s.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80'}"
+                    src="${escHtml(s.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80')}"
                     alt="${escHtml(s.name)}"
                     loading="lazy"
                 >
@@ -250,35 +318,20 @@ function openCartModal() {
     let total = 0;
 
     list.innerHTML = cart.length === 0
-        ? '<p style="color:#888; text-align:center;">Dein Warenkorb ist leer.</p>'
+        ? '<p class="cart-empty">Dein Warenkorb ist leer.</p>'
         : cart.map(i => {
             total += i.price * i.qty;
-
             return `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:14px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:8px;">
-                    <div>
-                        <strong>${escHtml(i.name)}</strong><br>
-                        <span style="color:#aaa; font-size:12px;">
-                            ${i.price.toFixed(2)} € / Stück
-                        </span>
-                    </div>
+                <div class="cart-row">
+                    <div class="cart-name"><strong>${escHtml(i.name)}</strong><span>${euro(i.price)} / Stück</span></div>
+                    <strong>${euro(i.price * i.qty)}</strong>
                     <div class="qty-stepper" role="group" aria-label="Menge ${escHtml(i.name)}">
-                        <button type="button" class="qty-btn" aria-label="Weniger" onclick="changeCartQty(${i.id}, -1)">−</button>
+                        <button type="button" class="qty-btn" aria-label="Weniger" onclick="changeCartQty(${Number(i.id)}, -1)">−</button>
                         <span class="qty-val">${i.qty}</span>
-                        <button type="button" class="qty-btn" aria-label="Mehr" onclick="changeCartQty(${i.id}, 1)">+</button>
+                        <button type="button" class="qty-btn" aria-label="Mehr" onclick="changeCartQty(${Number(i.id)}, 1)">+</button>
                     </div>
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <strong>${(i.price * i.qty).toFixed(2)} €</strong>
-                        <button
-                            type="button"
-                            onclick="removeFromCart(${i.id})"
-                            style="background:none; border:none; color:#c82333; cursor:pointer; font-weight:bold;"
-                        >
-                            ✕
-                        </button>
-                    </div>
-                </div>
-            `;
+                    <button type="button" class="cart-remove" aria-label="${escHtml(i.name)} entfernen" onclick="removeFromCart(${Number(i.id)})">Entfernen</button>
+                </div>`;
         }).join('');
 
     const discountPercent = (
@@ -556,21 +609,18 @@ async function submitVipApplication(event) {
             body: JSON.stringify({
                 username: currentCustomer.username,
                 phone: phone,
-                tier: selectedVipTier,
-                password: (function () { try { return sessionStorage.getItem('soulSushiPw') || ''; } catch (e) { return ''; } })()
+                tier: selectedVipTier
             })
         });
 
         if (!res.ok) {
-            let msg = 'Fehler';
-            try { msg = (await res.json()).error || msg; } catch (e) {}
-            throw new Error(msg);
+            throw new Error('Fehler');
         }
 
         closeVipApplyModal();
 
         showToast(
-            '🎉 VIP-Antrag eingereicht! Das Team meldet sich im Chat – du findest ihn in deinem Profil unter „VIP-Anträge“.'
+            '🎉 VIP-Antrag erfolgreich eingereicht! Die Leitungsebene wurde informiert.'
         );
 
         if (phoneInput) {
@@ -579,7 +629,7 @@ async function submitVipApplication(event) {
 
     } catch (err) {
         console.error('VIP-Antragsfehler:', err);
-        showToast('❌ ' + (err && err.message && err.message !== 'Fehler' ? err.message : 'Fehler beim Einreichen.'));
+        showToast('❌ Fehler beim Einreichen.');
     }
 }
 
@@ -608,6 +658,50 @@ function renderVipInfo() {
     }
     note.textContent = msg;
     note.style.display = msg ? '' : 'none';
+    renderDashboard();
+}
+
+// Kunden-Dashboard: zeigt nur Daten, die das System wirklich liefert
+function renderDashboard() {
+    const c = currentCustomer;
+    const card = document.getElementById('dashCard');
+    if (!c || !card) return;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const tier = c.vipStatus && c.vipStatus !== 'Kein' ? c.vipStatus : '';
+    const names = ['silver', 'gold', 'black'];
+    const rank = names.findIndex(x => tier.toLowerCase().startsWith(x));
+    const hour = new Date().getHours();
+    set('profileUsernameTitle', `${hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend'}, ${c.username}`);
+    card.className = 'dash-card ' + (names[rank] || (tier ? 'silver' : 'none'));
+    set('dashKanji', ['銀', '金', '黒'][rank] || '魂');
+    set('dashTier', tier || 'Noch kein VIP');
+    set('dashName', c.username);
+    set('profileVipBadge', tier || 'Kein VIP');
+    set('profileStammBadge', c.isStammkunde ? 'Ja' : 'Nein');
+    set('profileDiscount', `${c.discount || 0} %`);
+    set('statDiscount', `${c.discount || 0} %`);
+    const days = vipDaysLeft(c);
+    set('statDays', days === null ? '–' : Math.max(days, 0));
+    set('statFavs', appState ? appState.menu.filter(m => favs.includes(String(m.id))).length : 0);
+
+    const perks = document.getElementById('dashPerks');
+    const source = rank >= 0 && document.querySelector(`#vip .vip-card.${names[rank]} .vip-features`);
+    perks.innerHTML = source ? source.innerHTML : '<li>Mit VIP erhältst du Rabatte und exklusive Vorteile.</li>';
+
+    document.getElementById('dashLadder').innerHTML = names.map((x, i) => {
+        const el = document.querySelector(`#vip .vip-card.${x}`);
+        if (!el) return '';
+        const name = el.querySelector('h3').textContent;
+        const price = el.querySelector('.vip-price').textContent;
+        const action = i === rank ? '<em>Deine Stufe</em>'
+            : (i > rank && !c.hasHausverbot ? `<button type="button" class="btn-nav-outline" data-tier="${escHtml(name)}" onclick="closeCustomerAuthModal(); openVipApplyModal(this.dataset.tier)">Beantragen</button>` : '');
+        return `<li class="${x}${i === rank ? ' current' : ''}"><span><b>${escHtml(name)}</b><small>${escHtml(price)}</small></span>${action}</li>`;
+    }).join('');
+
+    const list = appState ? appState.menu.filter(m => favs.includes(String(m.id))) : [];
+    document.getElementById('dashFavs').innerHTML = list.length
+        ? list.map(m => `<li><span><b>${escHtml(m.name)}</b><small>${euro(m.price)}</small></span><button type="button" class="btn-nav-outline" onclick="addToCart(${Number(m.id)})">+ Warenkorb</button></li>`).join('')
+        : '<li><small>Markiere Gerichte mit ♡, dann erscheinen sie hier.</small></li>';
 }
 
 function notifyVipStatus() {
@@ -931,6 +1025,8 @@ async function loadMyAppointments() {
 
         const colors = { 'In Bearbeitung': '#a3a2b0', 'Akzeptiert': '#86b99a', 'Abgelehnt': '#e8574a', 'Verschoben': '#f0b866' };
         const list = data.appointments || [];
+        const stat = document.getElementById('statAppts');
+        if (stat) stat.textContent = list.length;
 
         box.innerHTML = list.length === 0
             ? '<p style="color:#888; font-size:13px;">Noch keine Termine.</p>'

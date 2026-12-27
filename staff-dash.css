@@ -1,0 +1,39 @@
+/* Phase 5 + 6 – Mitarbeiterbereich: ruhiges Dashboard, ohne Deko-Muster */
+[hidden].mgmt-kpi{display:none!important}
+.portal-kpi-row{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi-card{border-left:3px solid #791E27}
+.staff-grid,.kitchen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
+.list-item-card,.list-item-card>div{flex-wrap:wrap}
+.list-item-card{min-width:0;overflow-wrap:anywhere}
+#sub-viptiers input,#sub-viptiers select,#sub-viptiers textarea{width:100%;margin-bottom:10px;min-height:44px}
+.staff-workspace button{min-height:40px}
+.staff-workspace :focus-visible{outline:2px solid #C9A96A;outline-offset:2px}
+@media(min-width:1100px){
+ .workspace-header{position:fixed!important;inset:12px auto 12px 12px;width:220px;margin:0!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:16px;overflow-y:auto;z-index:50}
+ .ws-nav{flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;overflow:visible!important}
+ .ws-tab{text-align:left;justify-content:flex-start;width:100%}
+ .ws-actions{margin-top:auto;flex-direction:column;align-items:stretch!important}
+ .workspace-main{margin:0 0 0 244px!important;max-width:1500px!important;width:auto!important;padding-top:12px!important}
+}
+@media(max-width:1099px){
+ .workspace-header{position:static!important;flex-wrap:wrap;gap:10px}
+ .ws-nav,.admin-subtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;width:100%;justify-content:flex-start!important}
+ .ws-tab,.admin-subtab{flex:0 0 auto;min-height:44px}
+}
+@media(max-width:900px){.admin-two-col,.pos-layout{grid-template-columns:minmax(0,1fr)!important;display:grid!important}}
+@media(max-width:640px){
+ .workspace-main{padding:10px!important}
+ .list-item-card div[style*="repeat(4"]{grid-template-columns:1fr 1fr!important}
+ .form-row{flex-wrap:wrap}.form-row>*{flex:1 1 140px;min-width:0}
+ .staff-workspace input,.staff-workspace select,.staff-workspace textarea{font-size:16px;max-width:100%}
+}
+.kpi-card{min-width:0}.kpi-card strong{font-size:clamp(17px,4.5vw,23px)!important;overflow-wrap:anywhere}
+.staff-card{flex-wrap:wrap;gap:10px}
+@media(min-width:1100px){
+ .workspace-header,.workspace-header *{box-sizing:border-box}
+ .workspace-header{padding:14px!important;overflow-x:hidden}
+ .ws-brand{flex-direction:column;align-items:flex-start!important;gap:8px}
+ .ws-brand h1,.ws-brand h2,.ws-brand h3{font-size:16px!important;line-height:1.35;margin:0}
+ .ws-nav,.ws-tab,.ws-actions,.ws-actions>*{width:100%!important;max-width:100%;min-width:0;margin-left:0!important;margin-right:0!important}
+ .ws-nav{padding:0!important;flex:0 0 auto!important}
+}

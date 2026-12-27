@@ -251,3 +251,19 @@
     el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
   });
 })();
+
+/* Hamburger-Menü auf kleinen Bildschirmen */
+(function () {
+  var btn = document.getElementById('navToggle');
+  var header = document.querySelector('.site-header');
+  var nav = document.getElementById('mainNav');
+  if (!btn || !header || !nav) return;
+  function set(open) {
+    header.classList.toggle('nav-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function () { set(!header.classList.contains('nav-open')); });
+  nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', function (e) { if (!header.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+})();

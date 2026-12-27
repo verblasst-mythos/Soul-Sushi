@@ -60,7 +60,33 @@ async function fetchState() {
             throw new Error((newState && newState.error) || 'Ungültige Serverantwort');
         }
 
-        checkNewEvents(newState);
+        if (appState && newState.reservations) {
+            if (newState.reservations.length > lastKnownResCount) {
+                const latestRes = newState.reservations[0];
+
+                window.soulSound?.alert();
+                showCenterAlert(
+                    `Name: ${latestRes.name}\nPersonen: ${latestRes.guests} Gäste\nWann: ${fmtDate(latestRes.date)} um ${latestRes.time} Uhr\nBereich: ${latestRes.type}${latestRes.tables && latestRes.tables.length ? '\nTisch: ' + latestRes.tables.join(', ') : ''}\nTelefon: ${latestRes.phone || 'Nicht angegeben'}\nAnmerkungen: ${latestRes.notes || 'Keine'}`
+                );
+            }
+        }
+
+        if (newState.reservations) {
+            lastKnownResCount = newState.reservations.length;
+        }
+
+        if (appState && newState.orders) {
+            if (newState.orders.length > lastKnownOrderCount) {
+                const latestOrder = newState.orders[0];
+
+                window.soulSound?.alert();
+                showToast(`🔥 NEUE BESTELLUNG #${latestOrder.id} (${latestOrder.table}) eingetroffen!`);
+            }
+        }
+
+        if (newState.orders) {
+            lastKnownOrderCount = newState.orders.length;
+        }
 
         appState = newState;
         populateLoginDropdown();
@@ -84,13 +110,8 @@ function populateLoginDropdown() {
     // Absichtlich leer: Die Namen der Mitarbeiter werden beim Login nicht vorgeschlagen.
 }
 
-function isDeveloperUser(user) {
-    return !!user && String(user.role || '').toLowerCase().includes('developer');
-}
-
 function isManagementUser(user) {
     if (!user || !appState) return false;
-    if (isDeveloperUser(user)) return true;               // Developer sieht und darf alles
 
     const defaultMgmt = [
         'Geschäftsführung',
@@ -194,10 +215,6 @@ function switchWorkspaceTab(tabId, btn) {
     document.querySelectorAll('.ws-panel').forEach(p => p.classList.remove('active'));
 
     if (btn) btn.classList.add('active');
-
-    if (tabId === 'advent') loadAdventStaff();
-    if (tabId === 'vipchat') { if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge'); loadVipChat(); }
-    if (tabId === 'svip') { if (!canEhrenVip(currentUser)) return showToast('❌ Ehren-VIP nur für Manager und Geschäftsführung'); loadSvip(); }
 
     const target = document.getElementById(`panel-${tabId}`);
 
@@ -453,7 +470,6 @@ async function deleteDiscount(id) {
 }
 
 function renderAllViews() {
-    applyVipAccess();
     if (!appState || !currentUser) return;
 
     const canManage = isManagementUser(currentUser);
@@ -493,8 +509,8 @@ function renderAllViews() {
             appState.staff.map(s => `
                 <div class="staff-card">
                     <div>
-                        <span style="font-size:10px; font-weight:700; color:${getRoleColor(s.role)}; text-transform:uppercase; letter-spacing:1.5px;">${s.role}</span>
-                        <strong style="display:block; font-size:16px; margin-top:2px;">${s.name}</strong>
+                        <span style="font-size:10px; font-weight:700; color:${getRoleColor(s.role)}; text-transform:uppercase; letter-spacing:1.5px;">${escHtml(s.role)}</span>
+                        <strong style="display:block; font-size:16px; margin-top:2px;">${escHtml(s.name)}</strong>
                         <span style="font-size:12px; color:#aaa; display:block; margin-top:4px;">
                             ${s.onDuty ? `🟢 Im Dienst seit ${s.clockIn} Uhr` : '🔴 Ausgestempelt'}
                         </span>
@@ -509,7 +525,7 @@ function renderAllViews() {
         const newAccRoleSel = document.getElementById('newAccRole');
 
         const roleOptions = appState.roles
-            .map(r => `<option value="${r.name}">${r.name}</option>`)
+            .map(r => `<option value="${escHtml(r.name)}">${escHtml(r.name)}</option>`)
             .join('');
 
         if (photoRoleSel) {
@@ -528,12 +544,12 @@ function renderAllViews() {
             appState.staff.map(s => `
                 <div class="team-member-card">
                     <div class="team-avatar-wrap">
-                        <img src="${s.avatar}" alt="${s.name}">
+                        <img src="${escHtml(s.avatar)}" alt="${escHtml(s.name)}">
                         <span class="team-duty-pill">${s.onDuty ? '🟢 IM DIENST' : '⚫ FREI'}</span>
                     </div>
                     <div class="team-member-info">
-                        <span class="team-role-tag" style="background:${getRoleColor(s.role)};">${s.role}</span>
-                        <h4>${s.name}</h4>
+                        <span class="team-role-tag" style="background:${getRoleColor(s.role)};">${escHtml(s.role)}</span>
+                        <h4>${escHtml(s.name)}</h4>
                         <button type="button" class="btn-white full-width" style="margin-top:12px; padding:10px;" onclick="selectStaffForPhoto('${s.id}')">
                             BILD / RANG BEARBEITEN
                         </button>
@@ -550,7 +566,7 @@ function renderAllViews() {
                 : appState.customers.map(c => `
                     <div class="list-item-card" style="display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:10px; ${c.hasHausverbot ? 'border-color: #c82333; background: rgba(200,35,51,0.05);' : ''}">
                         <div>
-                            <strong>${c.username}</strong>
+                            <strong>${escHtml(c.username)}</strong>
                             <div style="font-size:12px; color:#aaa; margin-top:3px;">Rabatt: ${c.discount || 0}%</div>
                         </div>
 
@@ -584,18 +600,16 @@ function renderAllViews() {
         // VIP Anträge Verwaltung
         const vipAppsEl = document.getElementById('adminVipAppsList');
 
-        if (vipAppsEl && isVipBlocked(currentUser)) {
-            vipAppsEl.innerHTML = '<p style="color:#888;">Kein Zugriff.</p>';
-        } else if (vipAppsEl && appState.vipApplications) {
+        if (vipAppsEl && appState.vipApplications) {
             vipAppsEl.innerHTML = appState.vipApplications.length === 0
                 ? '<p style="color:#888;">Keine offenen VIP-Anträge.</p>'
                 : appState.vipApplications.map(app => `
                     <div class="list-item-card" style="display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:10px;">
                         <div>
-                            <strong>${app.username}</strong> beantragt
-                            <span style="color:var(--gold-role, #d4af37);">${app.tier}</span>
+                            <strong>${escHtml(app.username)}</strong> beantragt
+                            <span style="color:var(--gold-role, #d4af37);">${escHtml(app.tier)}</span>
                             <div style="font-size:12px; color:#aaa; margin-top:3px;">
-                                Handy: <code>${app.phone}</code> · Status: <strong>${app.status}</strong>
+                                Handy: <code>${escHtml(app.phone)}</code> · Status: <strong>${escHtml(app.status)}</strong>
                             </div>
                         </div>
 
@@ -622,8 +636,8 @@ function renderAllViews() {
                     <div class="list-item-card" style="flex-direction:column; align-items:flex-start; gap:10px;">
                         <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
                             <div>
-                                <strong>${s.name}</strong>
-                                <span style="color:${getRoleColor(s.role)}; font-size:11px; font-weight:700;">[${s.role}]</span>
+                                <strong>${escHtml(s.name)}</strong>
+                                <span style="color:${getRoleColor(s.role)}; font-size:11px; font-weight:700;">[${escHtml(s.role)}]</span>
                                 <div style="font-size:12px; color:#888; margin-top:2px;">
                                     PIN: <code>••••</code>
                                     <span style="font-size:11px;">(verschlüsselt)</span>
@@ -631,8 +645,8 @@ function renderAllViews() {
                             </div>
 
                             <div style="display:flex; gap:6px;">
-                                <button type="button" class="btn-white" style="padding:6px 10px; font-size:11px;" onclick="promptChangePin('${s.id}', '${s.name.replace(/'/g, "\\'")}')">PIN ändern</button>
-                                <button type="button" class="btn-red" style="padding:6px 10px; font-size:11px;" onclick="deleteAccount('${s.id}', '${s.name.replace(/'/g, "\\'")}')">Löschen</button>
+                                <button type="button" class="btn-white" style="padding:6px 10px; font-size:11px;" onclick="promptChangePin('${s.id}', '${escHtml(s.name.replace(/'/g, "\\'"))}')">PIN ändern</button>
+                                <button type="button" class="btn-red" style="padding:6px 10px; font-size:11px;" onclick="deleteAccount('${s.id}', '${escHtml(s.name.replace(/'/g, "\\'"))}')">Löschen</button>
                             </div>
                         </div>
 
@@ -651,7 +665,7 @@ function renderAllViews() {
                 <div class="list-item-card">
                     <div>
                         <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${r.color}; margin-right:8px;"></span>
-                        <strong>${r.name}</strong>
+                        <strong>${escHtml(r.name)}</strong>
                         <div style="font-size:11px; color:#aaa;">
                             ${r.isManagement ? '🛡️ Führungsebene' : '👤 Standard'}
                         </div>
@@ -674,9 +688,9 @@ function renderAllViews() {
             appState.menu.map(m => `
                 <div class="list-item-card">
                     <div>
-                        <span style="font-size:10px; color:var(--accent-red); font-weight:700;">REITER: ${m.category}</span>
-                        <strong style="display:block;">${m.name} — ${m.price.toFixed(2).replace('.', ',')} €</strong>
-                        <span style="font-size:11px; color:#888;">${m.desc}</span>
+                        <span style="font-size:10px; color:var(--accent-red); font-weight:700;">REITER: ${escHtml(m.category)}</span>
+                        <strong style="display:block;">${escHtml(m.name)} — ${m.price.toFixed(2).replace('.', ',')} €</strong>
+                        <span style="font-size:11px; color:#888;">${escHtml(m.desc)}</span>
                     </div>
 
                     <div style="display:flex; gap:6px;">
@@ -752,8 +766,8 @@ function renderAllViews() {
         clockGrid.innerHTML = appState.staff.map(s => `
             <div class="staff-card">
                 <div>
-                    <span style="font-size:10px;font-weight:700;color:${getRoleColor(s.role)};text-transform:uppercase;">${s.role}</span>
-                    <strong style="display:block;font-size:16px;margin-top:2px;">${s.name}</strong>
+                    <span style="font-size:10px;font-weight:700;color:${getRoleColor(s.role)};text-transform:uppercase;">${escHtml(s.role)}</span>
+                    <strong style="display:block;font-size:16px;margin-top:2px;">${escHtml(s.name)}</strong>
                     <span style="font-size:12px;color:#aaa;">
                         ${s.onDuty ? `🟢 Im Dienst seit ${s.clockIn} Uhr` : '⚫ Nicht im Dienst'}
                     </span>
@@ -782,7 +796,7 @@ function renderAllViews() {
         vipReadOnly.innerHTML = vipCustomers.length
             ? vipCustomers.map(c => `
                 <div class="list-item-card">
-                    <strong>${c.username}</strong>
+                    <strong>${escHtml(c.username)}</strong>
                     <span>${c.vipStatus}</span>
                 </div>
             `).join('')
@@ -798,17 +812,17 @@ function renderAllViews() {
             : activeOrders.map(o => `
                 <div class="order-ticket ${o.status === 'Fertig' ? 'done' : ''}">
                     <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                        <strong>#${o.id} · ${o.table}</strong>
-                        <span style="font-size:12px; color:#aaa;">${o.time} Uhr</span>
+                        <strong>#${o.id} · ${escHtml(o.table)}</strong>
+                        <span style="font-size:12px; color:#aaa;">${escHtml(o.time)} Uhr</span>
                     </div>
 
                     ${orderDeliveryHtml(o)}
                     <ul style="list-style:none; font-size:13px; margin-bottom:14px;">
-                        ${o.items.map(i => `<li>• ${i.qty}x ${i.name}</li>`).join('')}
+                        ${orderItems(o).map(i => `<li>• ${escHtml(i.qty)}x ${escHtml(i.name)}</li>`).join('')}
                     </ul>
 
                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <strong>${o.total.toFixed(2).replace('.', ',')} €</strong>
+                        <strong>${Number(o.total || 0).toFixed(2).replace('.', ',')} €</strong>
 
                         ${
                             o.status !== 'Fertig'
@@ -826,13 +840,13 @@ function renderAllViews() {
             ? archivedOrders.map(o => `
                 <div class="order-ticket done">
                     <div style="display:flex;justify-content:space-between;">
-                        <strong>#${o.id} · ${o.table}</strong>
-                        <span>${o.time || ''} Uhr</span>
+                        <strong>#${o.id} · ${escHtml(o.table)}</strong>
+                        <span>${escHtml(o.time || '')} Uhr</span>
                     </div>
 
                     ${orderDeliveryHtml(o)}
                     <p style="font-size:12px;color:#aaa;margin:8px 0;">
-                        ${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(' · ')}
+                        ${orderItems(o).map(i => `${escHtml(i.qty)}x ${escHtml(i.name)}`).join(' · ')}
                     </p>
 
                     <strong>${Number(o.total || 0).toFixed(2).replace('.', ',')} €</strong>
@@ -848,7 +862,7 @@ function renderAllViews() {
     document.getElementById('posMenuGrid').innerHTML =
         appState.menu.map(item => `
             <button type="button" class="pos-btn" onclick="addToPos('${item.id}')">
-                <div style="font-weight:600; font-size:13px;">${item.name}</div>
+                <div style="font-weight:600; font-size:13px;">${escHtml(item.name)}</div>
                 <div style="color:var(--accent-red); font-size:12px; margin-top:4px;">
                     ${item.price.toFixed(2).replace('.', ',')} €
                 </div>
@@ -860,6 +874,23 @@ function renderAllViews() {
     renderStaffReservations();
 
     renderDiscountsView();
+
+    renderCommandKpis();
+}
+
+// Kennzahlen für die Führungsebene, nur aus vorhandenen Daten
+function renderCommandKpis() {
+    const show = isManagementUser(currentUser);
+    document.querySelectorAll('.mgmt-kpi').forEach(el => el.hidden = !show);
+    if (!show) return;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const dated = appState.orders.filter(o => o.timestamp);
+    const today = new Date().toDateString();
+    const sum = dated.filter(o => o.status !== 'Storniert' && new Date(o.timestamp).toDateString() === today)
+        .reduce((a, o) => a + Number(o.total || 0), 0);
+    set('kpiRevenue', appState.orders.length && !dated.length ? '–' : sum.toFixed(2).replace('.', ',') + ' €');
+    set('kpiReservations', (appState.reservations || []).length);
+    set('kpiVipApps', (appState.vipApplications || []).filter(a => !['Akzeptiert', 'Abgelehnt'].includes(a.status)).length);
 }
 
 // =====================================================
@@ -1037,7 +1068,11 @@ function vipTierOptions(current) {
 function renderVipTiersAdmin() {
     const box = document.getElementById('adminVipTiersList');
     if (!box) return;
-    const list = Array.isArray(appState.vipTiers) ? appState.vipTiers : [];
+    if (!Array.isArray(appState.vipTiers)) {
+        box.innerHTML = '<p>Deine Datenbank liefert keine VIP-Stufen. Dafür fehlt der passende SQL-Stand.</p>';
+        return;
+    }
+    const list = appState.vipTiers;
     const sig = JSON.stringify(list);
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
@@ -1106,9 +1141,19 @@ function editVipTier(id) {
 
 async function deleteVipTier(id) {
     if (!await showActionConfirm('VIP-Stufe löschen', 'Alle Kunden dieser Stufe verlieren ihren VIP-Status. Wirklich löschen?', 'Löschen')) return;
-    await fetch(`/api/vip-tiers/${id}`, { method: 'DELETE' });
+    const res = await fetch(`/api/vip-tiers/${id}`, { method: 'DELETE' });
+    if (!res.ok) {
+        let msg = 'Konnte nicht gelöscht werden';
+        try { msg = (await res.json()).error || msg; } catch (e) {}
+        return showToast('❌ ' + msg);
+    }
     await fetchState();
     showToast('🗑️ Gelöscht');
+}
+
+// Bestellpositionen kommen aus dem öffentlichen Formular: nie ungeprüft vertrauen
+function orderItems(o) {
+    return Array.isArray(o.items) ? o.items.filter(Boolean) : [];
 }
 
 function escHtml(v) {
@@ -1674,7 +1719,7 @@ function renderPosTicket() {
             return `
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13px; margin:8px 0;">
                     <span style="flex:1;">
-                        ${i.name}
+                        ${escHtml(i.name)}
                         <small style="display:block;color:#999;">
                             ${Number(i.price).toFixed(2).replace('.', ',')} € / Stück
                         </small>
@@ -1682,7 +1727,7 @@ function renderPosTicket() {
 
                     <label style="display:flex;align-items:center;gap:6px;">
                         Anzahl
-                        <input aria-label="Anzahl ${i.name}" type="number" min="1" max="999" value="${i.qty}" onchange="setPosQty('${i.id}', this.value)" style="width:64px;padding:7px;background:#181818;color:#fff;border:1px solid #555;border-radius:6px;">
+                        <input aria-label="Anzahl ${escHtml(i.name)}" type="number" min="1" max="999" value="${i.qty}" onchange="setPosQty('${i.id}', this.value)" style="width:64px;padding:7px;background:#181818;color:#fff;border:1px solid #555;border-radius:6px;">
                     </label>
 
                     <strong style="min-width:75px;text-align:right;">
@@ -1691,7 +1736,7 @@ function renderPosTicket() {
 
                     <button
                         type="button"
-                        aria-label="${i.name} vom Bon entfernen"
+                        aria-label="${escHtml(i.name)} vom Bon entfernen"
                         title="Vom Bon entfernen"
                         onclick="removePosItem('${i.id}')"
                         style="border:1px solid #8b3434;background:#351b1b;color:#ffb4b4;border-radius:7px;padding:7px 10px;cursor:pointer;font-size:16px;line-height:1;">
@@ -1928,409 +1973,26 @@ function showToast(msg) {
     }, 4000);
 }
 
-// ===== Team-Meldungen: alle neuen Ereignisse sammeln sich in EINER Liste (kein ständiges Aufpoppen) =====
-let notifList = [];
-let notifSeq = 0;
-let lastBeep = 0;
-const baseTitle = document.title;
-
-function beep() {
-    try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = 0.08;
-        o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 260);
-    } catch (e) { /* ohne Ton weitermachen */ }
-}
-
-function showTeamPopup(eyebrow, title, text) {
-    notifList.unshift({ id: ++notifSeq, eyebrow, title, text, at: new Date() });
-    renderNotifList();
-    const modal = document.getElementById('centerNotificationModal');
-    if (modal) modal.classList.add('open');
-    // höchstens ein Signalton alle 3 Sekunden, auch wenn mehrere Meldungen gleichzeitig kommen
-    if (Date.now() - lastBeep > 3000) { lastBeep = Date.now(); beep(); }
-}
-
-function renderNotifList() {
-    const box = document.getElementById('notifList');
-    if (!box) return;
-    const n = notifList.length;
-    document.title = n ? `🔔 (${n}) ` + baseTitle : baseTitle;
-    const head = document.getElementById('notifCount');
-    if (head) head.textContent = n === 1 ? '1 neue Meldung' : n + ' neue Meldungen';
-    box.innerHTML = notifList.map(it => `
-        <div class="notif-item">
-            <button type="button" class="notif-x" title="Entfernen" onclick="dismissNotif(${it.id})">×</button>
-            <div class="notif-eyebrow">${escHtml(it.eyebrow)} · ${it.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</div>
-            <div class="notif-title">${escHtml(it.title)}</div>
-            <div class="notif-text">${escHtml(it.text)}</div>
-        </div>`).join('');
-}
-
-function dismissNotif(id) {
-    notifList = notifList.filter(x => x.id !== id);
-    if (!notifList.length) return closeCenterNotification();
-    renderNotifList();
-}
-
 function showCenterAlert(text) {
-    showTeamPopup('🚨 NEUE RESERVIERUNG EINGETROFFEN 🚨', 'Tisch-Reservierung', text);
+    const modal = document.getElementById('centerNotificationModal');
+    const textEl = document.getElementById('centerAlertText');
+
+    if (!modal || !textEl) return;
+
+    textEl.textContent = text;
+    modal.classList.add('open');
 }
 
 function closeCenterNotification() {
     const modal = document.getElementById('centerNotificationModal');
-    if (modal) modal.classList.remove('open');
-    notifList = [];
-    document.title = baseTitle;
-}
 
-// Erkennt neue Einträge (Reservierung, Bestellung, Terminanfrage, alter VIP-Antrag) an ihrer ID
-let seenEvt = null;
-function evtKey(x) { return String(x && x.id != null ? x.id : JSON.stringify(x)); }
-function checkNewEvents(state) {
-    const defs = [
-        ['reservations', '🚨 NEUE RESERVIERUNG EINGETROFFEN 🚨', 'Tisch-Reservierung', r =>
-            `Name: ${r.name}\nPersonen: ${r.guests} Gäste\nWann: ${fmtDate(r.date)} um ${r.time} Uhr\nBereich: ${r.type}${r.tables && r.tables.length ? '\nTisch: ' + r.tables.join(', ') : ''}\nTelefon: ${r.phone || 'Nicht angegeben'}\nAnmerkungen: ${r.notes || 'Keine'}`],
-        ['orders', '🛒 NEUE BESTELLUNG 🛒', 'Bestellung', o => `Bestellung #${o.id}\nTisch/Ort: ${o.table}`],
-        ['appointments', '📅 NEUE TERMINANFRAGE 📅', 'Terminanfrage', a =>
-            `Name: ${a.name} (Konto: ${a.customerUsername})\nAnliegen: ${a.concern}\nWunschtermin: ${fmtDate(a.date)} um ${a.time}\nTelefon: ${a.phone || '–'}`],
-        ['vipApplications', '👑 VIP-ANTRAG (ALTES SYSTEM) 👑', 'VIP-Antrag', v => `${v.username} beantragt ${v.tier}\nHandy: ${v.phone}`]
-    ];
-    const cur = {};
-    defs.forEach(([key]) => { cur[key] = new Set((state[key] || []).map(evtKey)); });
-    if (seenEvt && currentUser) {
-        defs.forEach(([key, eyebrow, title, fmt]) => {
-            if (key === 'vipApplications' && isVipBlocked(currentUser)) return;
-            (state[key] || []).filter(x => !seenEvt[key].has(evtKey(x))).reverse()
-                .forEach(x => showTeamPopup(eyebrow, title, fmt(x)));
-        });
+    if (modal) {
+        modal.classList.remove('open');
     }
-    // Ohne Anmeldung merken wir uns den Stand nicht neu: so erscheinen Neuigkeiten direkt nach dem Login
-    if (!seenEvt || currentUser) seenEvt = cur;
 }
 
 // 2026-11-17 -> 17.11.2026
 function fmtDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
     return m ? m[3] + '.' + m[2] + '.' + m[1] : String(iso || '');
-}
-
-
-// ===== Adventskalender: Gewinne einsehen und einlösen (alle Mitarbeiter) =====
-let adventStaffData = { claims: [], prizes: [], today: 0 };
-
-async function loadAdventStaff() {
-    const box = document.getElementById('adventStaffClaims');
-    if (box) box.innerHTML = '<p style="color:#888;">Lade …</p>';
-    try {
-        const res = await fetch('/api/staff/advent', { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Fehler');
-        adventStaffData = data;
-        renderAdventStaff();
-    } catch (err) {
-        if (box) box.innerHTML = '<p style="color:#e8574a;">' + escHtml(err.message) + '<br>Wurde supabase_advent.sql schon ausgeführt?</p>';
-    }
-}
-
-function renderAdventStaff() {
-    const box = document.getElementById('adventStaffClaims');
-    if (!box) return;
-    const q = ((document.getElementById('adventSearch') || {}).value || '').trim().toLowerCase();
-    const claims = (adventStaffData.claims || []).filter(c =>
-        !q || String(c.username).toLowerCase().includes(q) || String(c.code).toLowerCase().includes(q));
-    const open = claims.filter(c => !c.redeemedAt).length;
-    const info = document.getElementById('adventStaffInfo');
-    if (info) info.textContent = `${claims.length} geöffnete Türchen · ${open} Gewinn(e) noch nicht eingelöst. Heute ist Türchen ${adventStaffData.today >= 1 && adventStaffData.today <= 24 ? adventStaffData.today : '–'}.`;
-    box.innerHTML = claims.length ? claims.map(c => `
-        <div class="admin-list-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);">
-            <div>
-                <strong>${escHtml(c.username)}</strong> · Türchen ${c.day}
-                <div style="color:#f5c77e;">${escHtml(c.title)}</div>
-                ${/VIP/.test(c.title) && !c.redeemedAt ? '<div class="muted-small" style="color:#f5c77e;">👑 Manager/Geschäftsführung: Tab „Ehren-VIP“, Stufe „Silber VIP“, 7 Tage eintragen (endet automatisch, nur Manager/Geschäftsführung).</div>' : ''}
-                <div class="muted-small">Code <strong>${escHtml(c.code)}</strong> · geöffnet ${new Date(c.openedAt).toLocaleString('de-DE')}${c.redeemedAt ? ' · eingelöst ' + new Date(c.redeemedAt).toLocaleString('de-DE') : ''}</div>
-            </div>
-            <button type="button" class="${c.redeemedAt ? 'btn-nav-outline' : 'btn-red'}" onclick="redeemAdvent(${Number(c.id)}, ${c.redeemedAt ? 'false' : 'true'})">${c.redeemedAt ? 'Zurücknehmen' : 'Einlösen'}</button>
-        </div>`).join('') : '<p style="color:#888;">Keine passenden Einträge.</p>';
-
-    const pb = document.getElementById('adventStaffPrizes');
-    if (pb) pb.innerHTML = (adventStaffData.prizes || []).map(p =>
-        `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);"><strong>${['', 'Gewöhnlich', 'Ungewöhnlich', 'Selten', 'Legendär'][p.tier] || ''}</strong> · ${escHtml(p.title)} <span class="muted-small">– ${escHtml(p.descr)} · ${p.chance} %${p.minDay > 1 ? ' · ab ' + p.minDay + '. Dez.' : ''}</span></div>`).join('');
-}
-
-async function redeemAdvent(id, redeemed) {
-    try {
-        const res = await fetch('/api/staff/advent/redeem', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id, redeemed })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Fehler');
-        showToast(redeemed ? '✅ Gewinn eingelöst' : '↩️ Einlösung zurückgenommen');
-        loadAdventStaff();
-    } catch (err) { showToast('❌ ' + err.message); }
-}
-
-
-// ===== Ehren-VIP: nur Mitarbeiter vergeben (nicht käuflich) =====
-let svipData = [];
-
-function svipPreset() {
-    const silver = document.getElementById('svipTier').value === 'Silber VIP';
-    document.getElementById('svipDiscount').value = silver ? 5 : 15;
-    document.getElementById('svipDays').value = silver ? '7' : '0';
-}
-
-async function loadSvip() {
-    if (!canEhrenVip(currentUser)) return showToast('❌ Ehren-VIP nur für Manager und Geschäftsführung');
-    const dl = document.getElementById('svipCustomers');
-    if (dl) dl.innerHTML = (appState.customers || []).map(c => `<option value="${escHtml(c.username)}"></option>`).join('');
-    const box = document.getElementById('svipList');
-    if (box) box.innerHTML = '<p style="color:#888;">Lade …</p>';
-    try {
-        const res = await fetch('/api/staff/svip', { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Fehler');
-        svipData = data.grants || [];
-        renderSvip();
-    } catch (err) {
-        if (box) box.innerHTML = '<p style="color:#e8574a;">' + escHtml(err.message) + '<br>Wurde supabase_special_vip.sql schon ausgeführt?</p>';
-    }
-}
-
-function renderSvip() {
-    const box = document.getElementById('svipList');
-    if (!box) return;
-    box.innerHTML = svipData.length ? svipData.map(g => `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);${g.active ? '' : 'opacity:.55;'}">
-            <div>
-                <strong>${escHtml(g.username)}</strong> · ${escHtml(g.tier)} · ${Number(g.discount)} %
-                <div class="muted-small">${g.active ? '✅ aktiv' : (g.revokedAt ? '⛔ entzogen' : '⌛ abgelaufen')} · vergeben von ${escHtml(g.grantedBy || '–')} am ${new Date(g.grantedAt).toLocaleDateString('de-DE')} · ${g.expiresAt ? 'bis ' + new Date(g.expiresAt).toLocaleDateString('de-DE') : 'unbefristet'}</div>
-            </div>
-            ${g.active ? `<button type="button" class="btn-nav-outline" onclick="revokeSvip(${Number(g.id)})">Entziehen</button>` : ''}
-        </div>`).join('') : '<p style="color:#888;">Noch kein Ehren-VIP vergeben.</p>';
-}
-
-async function grantSvip() {
-    if (!canEhrenVip(currentUser)) return showToast('❌ Ehren-VIP nur für Manager und Geschäftsführung');
-    const typed = document.getElementById('svipUser').value.trim();
-    if (!typed) return showToast('Bitte einen Kunden angeben');
-    const known = (appState.customers || []).find(c => String(c.username).toLowerCase() === typed.toLowerCase());
-    if (!known) return showToast('❌ Kein Kunde mit diesem Namen gefunden');
-    try {
-        const res = await fetch('/api/staff/svip/grant', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                username: known.username,
-                tier: document.getElementById('svipTier').value,
-                discount: document.getElementById('svipDiscount').value,
-                days: document.getElementById('svipDays').value,
-                by: currentUser ? currentUser.name : ''
-            })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Fehler');
-        document.getElementById('svipUser').value = '';
-        showToast('👑 VIP an ' + known.username + ' vergeben');
-        loadSvip();
-    } catch (err) { showToast('❌ ' + err.message); }
-}
-
-async function revokeSvip(id) {
-    if (!canEhrenVip(currentUser)) return showToast('❌ Ehren-VIP nur für Manager und Geschäftsführung');
-    if (!await showActionConfirm('VIP entziehen?', 'Der Kunde verliert dieses VIP sofort.', 'Entziehen')) return;
-    try {
-        const res = await fetch('/api/staff/svip/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Fehler');
-        showToast('↩️ VIP entzogen');
-        loadSvip();
-    } catch (err) { showToast('❌ ' + err.message); }
-}
-
-
-
-// ===== Zugriff auf VIP-Anträge: Azubi, Kellner und Köche dürfen sie weder sehen noch bearbeiten (auch nicht den Chat) =====
-const VIP_BLOCKED_WORDS = ['azubi', 'kellner', 'koch'];   // Teil des Rangnamens, Groß/Klein egal (trifft z. B. auch „Sushi-Koch“)
-function isVipBlocked(user) {
-    if (!user) return true;
-    if (isDeveloperUser(user) || isManagementUser(user)) return false;   // Developer und Führungsebene dürfen immer
-    const r = String(user.role || '').toLowerCase();
-    return VIP_BLOCKED_WORDS.some(w => r.includes(w));
-}
-// Ehren-VIP (nicht käuflich) darf nur Manager und Geschäftsführung/-leitung vergeben, sehen und entziehen
-const EHREN_VIP_WORDS = ['manager', 'geschäftsführung', 'geschäftsleitung'];
-function canEhrenVip(user) {
-    if (!user) return false;
-    if (isDeveloperUser(user)) return true;
-    const r = String(user.role || '').toLowerCase();
-    return EHREN_VIP_WORDS.some(w => r.includes(w));
-}
-function applyVipAccess() {
-    const btn = document.getElementById('tabBtnVipChat');
-    if (btn) btn.style.display = isVipBlocked(currentUser) ? 'none' : '';
-    const sb = document.getElementById('tabBtnSvip');
-    if (sb) sb.style.display = canEhrenVip(currentUser) ? '' : 'none';
-}
-
-// ===== VIP-Anträge mit Chat (Team) =====
-let vipChat = [];
-let vipChatSig = '';
-let vipChatSeen = null;      // { requests:Set, msgs:Set } – für Popups
-let vipChatBusy = false;
-
-async function fetchVipChat() {
-    const res = await fetch('/api/staff/vipchat', { method: 'POST' });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Fehler');
-    return data.requests || [];
-}
-
-async function loadVipChat() {
-    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
-    const box = document.getElementById('vipChatList');
-    try {
-        vipChat = await fetchVipChat();
-        vipChatSig = '';
-        renderVipChat();
-    } catch (err) {
-        if (box) box.innerHTML = '<p style="color:#e8574a;">' + escHtml(err.message) + '<br>Wurde supabase_vip_chat.sql schon ausgeführt?</p>';
-    }
-}
-
-// läuft im Hintergrund (alle 8 s) und meldet neue Anträge / Kunden-Nachrichten per Popup
-async function pollVipChat() {
-    if (!currentUser || isVipBlocked(currentUser) || vipChatBusy || document.hidden) return;
-    vipChatBusy = true;
-    try {
-        const list = await fetchVipChat();
-        const reqs = new Set(list.map(r => r.id));
-        const msgs = new Set();
-        list.forEach(r => r.messages.forEach(m => msgs.add(m.id)));
-        if (vipChatSeen) {
-            list.filter(r => !vipChatSeen.requests.has(r.id)).reverse().forEach(r =>
-                showTeamPopup('👑 NEUER VIP-ANTRAG 👑', 'VIP-Antrag', `${r.username} beantragt ${r.tier}\nHandy: ${r.phone}\n\nChat im Tab „💬 VIP-Anträge“ öffnen.`));
-            list.forEach(r => r.messages.filter(m => m.sender === 'customer' && !vipChatSeen.msgs.has(m.id) && vipChatSeen.requests.has(r.id))
-                .forEach(m => showTeamPopup('💬 NEUE VIP-NACHRICHT 💬', r.username, `${m.body}\n\n(Antrag #${r.id}, ${r.tier})`)));
-        }
-        vipChatSeen = { requests: reqs, msgs };
-        vipChat = list;
-        const open = list.filter(r => r.status === 'Offen' || r.status === 'Warteliste').length;
-        const badge = document.getElementById('vipChatBadge');
-        if (badge) { badge.style.display = open ? 'inline-block' : 'none'; badge.textContent = open; }
-        if (document.getElementById('panel-vipchat') && document.getElementById('panel-vipchat').classList.contains('active')) renderVipChat();
-    } catch (e) { /* SQL evtl. noch nicht eingespielt: still bleiben */ }
-    vipChatBusy = false;
-}
-setInterval(pollVipChat, 8000);
-
-function renderVipChat() {
-    const box = document.getElementById('vipChatList');
-    if (!box) return;
-    if (isVipBlocked(currentUser)) { box.innerHTML = '<p style="color:#888;">Kein Zugriff.</p>'; return; }
-    const sig = JSON.stringify(vipChat.map(r => [r.id, r.status, r.messages.length]));
-    if (sig === vipChatSig && box.innerHTML) return;
-    vipChatSig = sig;
-    const drafts = {};
-    box.querySelectorAll('input[data-vcreq]').forEach(i => drafts[i.dataset.vcreq] = i.value);
-    const colors = { Offen: '#f5c77e', Akzeptiert: '#2ecc71', Warteliste: '#e67e22', Abgelehnt: '#c82333' };
-    const mgmt = isManagementUser(currentUser);
-    box.innerHTML = vipChat.length ? vipChat.map(r => {
-        const cust = (appState.customers || []).find(c => String(c.username).toLowerCase() === String(r.username).toLowerCase());
-        const needsGrant = mgmt && r.status === 'Akzeptiert' && cust && cust.vipStatus !== r.tier;
-        return `<div class="list-item-card" style="flex-direction:column;align-items:stretch;gap:10px;margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                <div><strong>${escHtml(r.username)}</strong> beantragt <span style="color:#d4af37;">${escHtml(r.tier)}</span>
-                    <div style="font-size:12px;color:#aaa;margin-top:3px;">Antrag #${r.id} · 📞 <code>${escHtml(r.phone)}</code> · ${new Date(r.createdAt).toLocaleString('de-DE')}${r.decidedBy ? ' · entschieden von ' + escHtml(r.decidedBy) : ''}</div></div>
-                <strong style="color:${colors[r.status] || '#aaa'};">${escHtml(r.status)}</strong>
-            </div>
-            <div data-vcmsgs="${r.id}" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:rgba(255,255,255,.03);border-radius:8px;">
-                ${r.messages.map(m => `<div style="max-width:85%;padding:7px 11px;border-radius:12px;font-size:13px;white-space:pre-wrap;word-break:break-word;${m.sender === 'customer' ? 'align-self:flex-start;background:rgba(255,255,255,.08);' : m.sender === 'team' ? 'align-self:flex-end;background:rgba(200,35,51,.28);' : 'align-self:center;color:#888;font-size:12px;'}"><div style="font-size:10px;opacity:.6;">${escHtml(m.author || '')}</div>${escHtml(m.body)}</div>`).join('')}
-            </div>
-            <div style="display:flex;gap:8px;"><input type="text" maxlength="1000" style="flex:1;" placeholder="Nachricht an ${escHtml(r.username)} …" data-vcreq="${r.id}" value="${escHtml(drafts[r.id] || '')}" onkeydown="if(event.key==='Enter')sendVipChat(${r.id})"><button type="button" class="btn-red" onclick="sendVipChat(${r.id})">Senden</button></div>
-            ${mgmt ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn-white" style="padding:6px 10px;font-size:11px;background:#2ecc71;color:#fff;" onclick="decideVip(${r.id}, 'Akzeptiert')">Akzeptieren</button>
-                <button type="button" class="btn-white" style="padding:6px 10px;font-size:11px;background:#e67e22;color:#fff;" onclick="decideVip(${r.id}, 'Warteliste')">Warteliste</button>
-                <button type="button" class="btn-red" style="padding:6px 10px;font-size:11px;" onclick="decideVip(${r.id}, 'Abgelehnt')">Ablehnen</button>
-                ${r.status === 'Abgelehnt' ? `<button type="button" class="btn-nav-outline" style="padding:6px 10px;font-size:11px;" onclick="deleteVipRequest(${r.id})">🗑️ Löschen</button>` : ''}
-                ${needsGrant ? `<button type="button" class="btn-nav-outline" style="padding:6px 10px;font-size:11px;" onclick="grantVipFromRequest(${r.id})">👑 ${escHtml(r.tier)} jetzt beim Kunden eintragen</button>` : ''}
-            </div>` : ''}
-        </div>`;
-    }).join('') : '<p style="color:#888;">Noch keine VIP-Anträge.</p>';
-    box.querySelectorAll('[data-vcmsgs]').forEach(m => m.scrollTop = m.scrollHeight);
-}
-
-async function sendVipChat(id) {
-    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
-    const inp = document.querySelector(`input[data-vcreq="${id}"]`);
-    if (!inp || !inp.value.trim()) return;
-    try {
-        const res = await fetch('/api/staff/vipchat/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ requestId: id, body: inp.value.trim(), by: currentUser ? currentUser.name : '' }) });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Fehler');
-        inp.value = '';
-        await loadVipChat();
-    } catch (err) { showToast('❌ ' + err.message); }
-}
-
-async function decideVip(id, status) {
-    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
-    if (!isManagementUser(currentUser)) return showToast('❌ Nur Führungsebene');
-    try {
-        const res = await fetch('/api/staff/vipchat/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ requestId: id, status, by: currentUser ? currentUser.name : '' }) });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Fehler');
-        showToast(`✅ Antrag auf „${status}“ gesetzt`);
-        await loadVipChat();
-        if (status === 'Akzeptiert') {
-            const r = vipChat.find(x => x.id === id);
-            if (r && await showActionConfirm('VIP jetzt eintragen?', `${r.tier} direkt beim Kunden ${r.username} eintragen?`, 'Eintragen')) grantVipFromRequest(id);
-        }
-    } catch (err) { showToast('❌ ' + err.message); }
-}
-
-async function deleteVipRequest(id) {
-    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
-    if (!isManagementUser(currentUser)) return showToast('❌ Nur Führungsebene');
-    const ok = await showActionConfirm('Antrag löschen?', 'Der abgelehnte Antrag samt Chat wird dauerhaft entfernt.', 'Ja, löschen');
-    if (!ok) return;
-    try {
-        const res = await fetch('/api/staff/vipchat/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ requestId: id }) });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Löschen fehlgeschlagen');
-        showToast('🗑️ Antrag gelöscht');
-        await loadVipChat();
-    } catch (err) { showToast('❌ ' + err.message); }
-}
-
-async function deleteRejectedVipRequests() {
-    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
-    if (!isManagementUser(currentUser)) return showToast('❌ Nur Führungsebene');
-    const count = vipChat.filter(r => r.status === 'Abgelehnt').length;
-    if (!count) return showToast('Keine abgelehnten Anträge vorhanden.');
-    const ok = await showActionConfirm('Alle abgelehnten löschen?', `${count} abgelehnte Anträge samt Chat werden dauerhaft entfernt.`, 'Ja, alle löschen');
-    if (!ok) return;
-    try {
-        const res = await fetch('/api/staff/vipchat/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ onlyRejected: true }) });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Löschen fehlgeschlagen');
-        showToast('🗑️ Abgelehnte Anträge gelöscht');
-        await loadVipChat();
-    } catch (err) { showToast('❌ ' + err.message); }
-}
-
-async function grantVipFromRequest(id) {
-    if (isVipBlocked(currentUser)) return showToast('❌ Kein Zugriff auf VIP-Anträge');
-    if (!isManagementUser(currentUser)) return showToast('❌ Nur Führungsebene');
-    const r = vipChat.find(x => x.id === id);
-    const c = r && (appState.customers || []).find(x => String(x.username).toLowerCase() === String(r.username).toLowerCase());
-    if (!c) return showToast('❌ Kundenkonto nicht gefunden');
-    await updateCustomerStatus(c.id, r.tier, c.isStammkunde, c.hasHausverbot);
-    vipChatSig = '';
-    renderVipChat();
 }

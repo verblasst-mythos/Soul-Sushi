@@ -11,9 +11,12 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="glass.css">
     <link rel="stylesheet" href="staff-glass.css">
-    <link rel="stylesheet" href="xmas.css">
+    <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="staff-dash.css">
+<link rel="stylesheet" href="effects.css">
+<meta name="referrer" content="no-referrer">
 </head>
-<body class="xm-lite staff-page-body">
+<body class="staff-page-body">
 
     <!-- LOGIN SCREEN -->
     <div id="staffLoginScreen" class="staff-login-screen">
@@ -23,10 +26,10 @@
             </div>
             <span class="eyebrow-red" style="text-align:center;">INTERNES SYSTEM</span>
             <h1 style="font-family:var(--font-serif); font-size:38px; text-align:center; margin-bottom:8px;">Mitarbeiter Login</h1>
-            <label class="field-label">MITARBEITER-NAME</label>
+            <label class="field-label" for="staffNameInput">MITARBEITER-NAME</label>
             <input type="text" id="staffNameInput" list="staffSuggestions" placeholder="z.B. Kai Mueller" class="pin-input" style="font-size:14px; text-align:left; padding:0 14px; margin-bottom:16px;">
             <datalist id="staffSuggestions"></datalist>
-            <label class="field-label">PERSONAL-PIN</label>
+            <label class="field-label" for="staffPinInput">PERSONAL-PIN</label>
             <input type="password" id="staffPinInput" maxlength="4" placeholder="••••" class="pin-input">
             <button type="button" class="btn-red full-width" onclick="verifyStaffPin()">EINLOGGEN</button>
             <a href="index.html" class="back-home-link" style="margin-top:20px;">← Zurück zur Kunden-Website</a>
@@ -48,9 +51,6 @@
                 <button type="button" class="ws-tab" id="tabBtnAdmin" onclick="switchWorkspaceTab('admin', this)">🛡️ Verwaltung</button>
                 <button type="button" class="ws-tab" id="tabBtnKitchen" onclick="switchWorkspaceTab('kitchen', this)">🔥 Live-Küche</button>
                 <button type="button" class="ws-tab" id="tabBtnPos" onclick="switchWorkspaceTab('pos', this)">💳 Kasse</button>
-                <button type="button" class="ws-tab" id="tabBtnAdvent" onclick="switchWorkspaceTab('advent', this)">🎁 Adventskalender</button>
-                <button type="button" class="ws-tab" id="tabBtnSvip" onclick="switchWorkspaceTab('svip', this)">👑 Ehren-VIP</button>
-                <button type="button" class="ws-tab" id="tabBtnVipChat" onclick="switchWorkspaceTab('vipchat', this)">💬 VIP-Anträge <span id="vipChatBadge" style="display:none;background:#c82333;color:#fff;border-radius:9px;padding:1px 7px;font-size:11px;margin-left:4px;"></span></button>
                 <button type="button" class="ws-tab" id="tabBtnRes" onclick="switchWorkspaceTab('res', this)">📅 Reservierungen</button>
             </nav>
             <div class="ws-actions">
@@ -70,6 +70,9 @@
                     <div class="kpi-card"><small>IM DIENST</small><strong id="kpiActiveStaff">0 / 0</strong></div>
                     <div class="kpi-card"><small>AUSLASTUNG</small><strong id="kpiWorkload">Hoch</strong></div>
                     <div class="kpi-card"><small>BESTELLUNGEN</small><strong id="kpiOpenOrders">0</strong></div>
+<div class="kpi-card mgmt-kpi" hidden><small>UMSATZ HEUTE</small><strong id="kpiRevenue">–</strong></div>
+<div class="kpi-card mgmt-kpi" hidden><small>RESERVIERUNGEN</small><strong id="kpiReservations">0</strong></div>
+<div class="kpi-card mgmt-kpi" hidden><small>VIP-ANTRÄGE OFFEN</small><strong id="kpiVipApps">0</strong></div>
                 </div>
                 <div class="section-header-row"><h3>Alle Mitarbeiter</h3></div>
                 <div id="clockStaffGrid" class="staff-grid"></div>
@@ -83,9 +86,9 @@
                     <div class="admin-card">
                         <h4 id="photoFormHeading">Mitarbeiter bearbeiten</h4>
                         <input type="hidden" id="editPhotoStaffId">
-                        <label class="field-label">NAME</label><input type="text" id="photoStaffName">
-                        <label class="field-label">RANG</label><select id="photoStaffRole"></select>
-                        <label class="field-label">BILD URL</label><input type="text" id="photoStaffUrl">
+                        <label class="field-label" for="photoStaffName">NAME</label><input type="text" id="photoStaffName">
+                        <label class="field-label" for="photoStaffRole">RANG</label><select id="photoStaffRole"></select>
+                        <label class="field-label" for="photoStaffUrl">BILD URL</label><input type="text" id="photoStaffUrl">
                         <button type="button" class="btn-red full-width" onclick="saveTeamPhotoChanges()">SPEICHERN</button>
                     </div>
                     <div class="admin-card"><h4>Vorschau</h4><div id="teamPhotoPreviewGrid" class="teamlist-cards-grid"></div></div>
@@ -114,7 +117,8 @@
                     <button type="button" class="admin-subtab" onclick="switchAdminSub('sub-discounts', this)">🏷️ Rabattcodes</button>
                     <button type="button" class="admin-subtab" onclick="switchAdminSub('sub-newsjobs', this)">📰 News & Jobs</button>
                     <button type="button" class="admin-subtab" onclick="switchAdminSub('sub-menu', this)">🍣 Speisekarte</button>
-                    <button type="button" class="admin-subtab" onclick="switchAdminSub('sub-shop', this)">⚙️ Shop & Discord</button>
+                    <button type="button" class="admin-subtab" onclick="switchAdminSub('sub-viptiers', this)">💎 VIP-Stufen</button>
+<button type="button" class="admin-subtab" onclick="switchAdminSub('sub-shop', this)">⚙️ Shop & Discord</button>
                 </div>
 
                 <!-- UNTERTAB: KUNDENVERWALTUNG -->
@@ -148,9 +152,9 @@
                     <div class="admin-two-col">
                         <div class="admin-card">
                             <h4>Mitarbeiter anlegen</h4>
-                            <label class="field-label">NAME</label><input type="text" id="newAccName">
-                            <label class="field-label">RANG</label><select id="newAccRole"></select>
-                            <label class="field-label">PIN</label><input type="text" id="newAccPin" maxlength="4">
+                            <label class="field-label" for="newAccName">NAME</label><input type="text" id="newAccName">
+                            <label class="field-label" for="newAccRole">RANG</label><select id="newAccRole"></select>
+                            <label class="field-label" for="newAccPin">PIN</label><input type="text" id="newAccPin" maxlength="4">
                             <button type="button" class="btn-red full-width" onclick="createAccount()">+ ANLEGEN</button>
                         </div>
                         <div class="admin-card"><h4>Bestehende Konten</h4><div id="accountsManageList" class="admin-scroll-list"></div></div>
@@ -161,8 +165,8 @@
                     <div class="admin-two-col">
                         <div class="admin-card">
                             <h4>Rolle erstellen</h4>
-                            <label class="field-label">NAME</label><input type="text" id="newRoleName">
-                            <label class="field-label">FARBE</label><input type="color" id="newRoleColor" value="#c82333">
+                            <label class="field-label" for="newRoleName">NAME</label><input type="text" id="newRoleName">
+                            <label class="field-label" for="newRoleColor">FARBE</label><input type="color" id="newRoleColor" value="#c82333">
                             <label style="display:flex; align-items:center; gap:10px; margin:12px 0;"><input type="checkbox" id="newRoleIsManagement"> Führungsebene</label>
                             <button type="button" class="btn-red full-width" onclick="createNewRole()">+ ERSTELLEN</button>
                         </div>
@@ -264,7 +268,26 @@
                     <div class="admin-card"><h4>Speisekarte</h4><div id="adminMenuManageList" class="admin-menu-grid"></div></div>
                 </div>
 
-                <div id="sub-shop" class="admin-subpanel">
+                <div id="sub-viptiers" class="admin-subpanel">
+<div class="admin-two-col">
+<div class="admin-card">
+<h4 id="vipTierFormHeading">VIP-Stufe hinzufügen</h4>
+<input type="hidden" id="editVipTierId">
+<label class="field-label" for="vipTierNameInput">Name</label><input type="text" id="vipTierNameInput" maxlength="40">
+<label class="field-label" for="vipTierLabelInput">Zusatz (z. B. Stufe 1)</label><input type="text" id="vipTierLabelInput" maxlength="40">
+<label class="field-label" for="vipTierPriceInput">Preis</label><input type="text" id="vipTierPriceInput" placeholder="65.000 €">
+<label class="field-label" for="vipTierDiscountInput">Rabatt in %</label><input type="number" id="vipTierDiscountInput" min="0" max="100" value="0">
+<label class="field-label" for="vipTierStyleInput">Kartenfarbe</label>
+<select id="vipTierStyleInput"><option value="silver">Silber</option><option value="gold">Gold</option><option value="black">Black</option></select>
+<label class="field-label" for="vipTierPerksInput">Vorteile (eine Zeile je Vorteil)</label><textarea id="vipTierPerksInput" rows="5"></textarea>
+<button type="button" class="btn-red full-width" onclick="saveVipTier()">SPEICHERN</button>
+<button type="button" class="btn-white full-width" onclick="resetVipTierForm()">Neu / Abbrechen</button>
+</div>
+<div class="admin-card"><h4>VIP-Stufen</h4><p class="muted-small">Die Karten auf der Startseite sind noch fest eingetragen und ändern sich hierdurch nicht.</p><div id="adminVipTiersList" class="admin-scroll-list"></div></div>
+</div>
+</div>
+
+<div id="sub-shop" class="admin-subpanel">
                     <div class="admin-two-col">
                         <div class="admin-card">
                             <h4>Status</h4>
@@ -272,48 +295,13 @@
                             <select id="workloadSelect" onchange="changeWorkload(this.value)"><option value="Niedrig">Niedrig</option><option value="Mittel">Mittel</option><option value="Hoch">Hoch</option></select>
                         </div>
                         <div class="admin-card"><h4>Discord</h4>
-                            <label class="field-label">WEBHOOK (intern)</label><input type="text" id="discordWebhookInput" placeholder="Discord-Webhook für Benachrichtigungen">
+                            <label class="field-label" for="discordWebhookInput">WEBHOOK (intern)</label><input type="text" id="discordWebhookInput" placeholder="Discord-Webhook für Benachrichtigungen">
                             <button type="button" class="btn-red full-width" onclick="saveWebhook()">WEBHOOK SPEICHERN</button>
                             <label class="field-label" style="margin-top:14px;">EINLADUNGSLINK (öffentlich)</label><input type="url" id="discordInviteInput" placeholder="https://discord.gg/...">
                             <button type="button" class="btn-red full-width" onclick="saveDiscordInvite()">EINLADUNGSLINK SPEICHERN</button>
                         </div>
                     </div>
                 </div>
-            </section>
-
-            <section id="panel-advent" class="ws-panel">
-                <div class="section-header-row"><h3>🎁 Adventskalender · Gewinne</h3><button type="button" class="btn-nav-outline" onclick="loadAdventStaff()">Aktualisieren</button></div>
-                <p class="muted-small" id="adventStaffInfo">Hier siehst du, welche Kunden welche Türchen geöffnet haben. Der Kunde zeigt dir seinen Code – du löst den Gewinn ein.</p>
-                <input type="text" id="adventSearch" placeholder="Suche nach Kunde oder Code …" oninput="renderAdventStaff()" style="margin:10px 0;">
-                <div id="adventStaffClaims" class="admin-scroll-list"></div>
-                <details style="margin-top:18px;"><summary class="muted-small" style="cursor:pointer;">Möglichen Loot &amp; Chancen anzeigen</summary><div id="adventStaffPrizes" class="admin-scroll-list"></div></details>
-            </section>
-
-            <section id="panel-svip" class="ws-panel">
-                <div class="section-header-row"><h3>👑 Ehren-VIP vergeben</h3><button type="button" class="btn-nav-outline" onclick="loadSvip()">Aktualisieren</button></div>
-                <p class="muted-small">Dieses VIP ist nicht käuflich und nicht beantragbar – nur Mitarbeiter können es hier einem Kunden geben (oder wieder entziehen).</p>
-                <div class="admin-card" style="margin:12px 0;">
-                    <label class="field-label" for="svipUser">Kunde (Benutzername)</label>
-                    <input type="text" id="svipUser" list="svipCustomers" placeholder="Name eingeben …" autocomplete="off">
-                    <datalist id="svipCustomers"></datalist>
-                    <label class="field-label" for="svipTier" style="margin-top:10px;">Stufe</label>
-                    <select id="svipTier" onchange="svipPreset()">
-                        <option value="Soul Legend VIP">Soul Legend VIP (Ehren-VIP)</option>
-                        <option value="Silber VIP">Silber VIP (z. B. Adventskalender, 1 Woche)</option>
-                    </select>
-                    <label class="field-label" for="svipDays" style="margin-top:10px;">Dauer</label>
-                    <select id="svipDays"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option><option value="0">Unbefristet</option></select>
-                    <label class="field-label" for="svipDiscount" style="margin-top:10px;">Rabatt in %</label>
-                    <input type="number" id="svipDiscount" min="0" max="50" value="15">
-                    <button type="button" class="btn-red full-width" style="margin-top:14px;" onclick="grantSvip()">VIP vergeben</button>
-                </div>
-                <div id="svipList" class="admin-scroll-list"></div>
-            </section>
-
-            <section id="panel-vipchat" class="ws-panel">
-                <div class="section-header-row"><h3>💬 VIP-Anträge &amp; Chat</h3><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn-nav-outline" onclick="deleteRejectedVipRequests()">🗑️ Alle abgelehnten löschen</button><button type="button" class="btn-nav-outline" onclick="loadVipChat()">Aktualisieren</button></div></div>
-                <p class="muted-small">Neue Anträge und Chat-Nachrichten werden auch im Discord-Kanal gemeldet. Hier schreibst du direkt mit dem Antragsteller. Über „Akzeptieren“ setzt die Führungsebene die VIP-Stufe beim Kunden.</p>
-                <div id="vipChatList"></div>
             </section>
 
             <section id="panel-kitchen" class="ws-panel">
@@ -346,11 +334,11 @@
 
     <!-- ZENTRALE BENACHRICHTIGUNG -->
     <div class="modal-backdrop" id="centerNotificationModal">
-        <div class="modal-box" style="max-width: 620px; border-top: 4px solid var(--accent-red); padding: 28px;">
-            <span class="eyebrow-red" style="font-size: 13px; letter-spacing: 3px; margin-bottom: 6px;">🔔 NEUE MELDUNGEN</span>
-            <h3 id="notifCount" style="font-family: var(--font-serif); font-size: 28px; margin-bottom: 14px; color: #fff;"></h3>
-            <div id="notifList" class="notif-list"></div>
-            <button type="button" class="btn-red full-width" style="padding: 14px; font-size: 14px; margin-top: 16px;" onclick="closeCenterNotification()">ALLE VERSTANDEN &amp; SCHLIESSEN</button>
+        <div class="modal-box" style="max-width: 520px; border-top: 4px solid var(--accent-red); text-align: center; padding: 40px;">
+            <span class="eyebrow-red" style="font-size: 13px; letter-spacing: 3px; margin-bottom: 12px;">🚨 NEUE RESERVIERUNG EINGETROFFEN 🚨</span>
+            <h3 id="centerAlertTitle" style="font-family: var(--font-serif); font-size: 36px; margin-bottom: 15px; color: #fff;">Tisch-Reservierung</h3>
+            <p id="centerAlertText" style="font-size: 15px; color: #ddd; line-height: 1.8; margin-bottom: 30px; white-space: pre-line; background: rgba(255,255,255,0.03); padding: 20px; border-radius: 6px;"></p>
+            <button type="button" class="btn-red full-width" style="padding: 16px; font-size: 14px;" onclick="closeCenterNotification()">VERSTANDEN & SCHLIESSEN</button>
         </div>
     </div>
 
@@ -359,6 +347,6 @@
     <script src="api.js"></script>
     <script src="floorplan.js"></script>
     <script src="staff.js"></script>
-    <script src="xmas.js"></script>
+<script src="effects.js"></script>
 </body>
 </html>

@@ -1,0 +1,61 @@
+/* Soul Sushi – Japanese Luxury Premium. Liegt über den alten Styles, reine Optik. */
+:root{--bg:#171313;--text:#E8DCC8;--mist:#bdb19f;--dim:#8f8578;--red:#791E27;--red-deep:#5e151d;--gold:#c9a96a;
+--glass:#211b1b;--glass-flat:#211b1b;--glass-strong:#1e1919;--glass-border:rgba(232,220,200,.22);--glass-border-soft:rgba(232,220,200,.12);
+--glass-hi:0 0 0 0 transparent;--shadow:0 12px 32px rgba(0,0,0,.35);--shadow-lg:0 24px 60px rgba(0,0,0,.5);--blur:none}
+body{background:var(--bg);color:var(--text)}
+body::before,body::after,.cursor-glow,.scroll-progress,#embers,.ticker,.hero-kanji,.hero-floaters,.scroll-cue,.section-eyebrow,.section-header::after,.btn-red::after,.emblem-badge::before,.footer-mega,.modal-box h3::after,.hero-right-box::before{display:none!important}
+.glass,.modal-box,.site-header,.site-header.scrolled,.top-watermark-bar,.admin-card,.list-item-card,.vip-card,.dish-card,.team-card,.news-card,.job-card{background:#1f1919;border:1px solid var(--glass-border-soft);border-radius:6px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.top-watermark-bar{border-radius:0;border:0;background:none}
+.site-header{border-radius:4px}
+.main-nav,.main-nav a{background:none;border:0;border-radius:2px}
+.main-nav a.current,.main-nav a:hover{background:none;box-shadow:inset 0 -2px var(--red);color:var(--text)}
+.emblem-badge{background:var(--red);border-radius:4px;box-shadow:none}
+.btn-red,.btn-white,.btn-nav-outline{border-radius:3px;box-shadow:none}
+.btn-red,.btn-red:hover{background:var(--red);color:#f6eedf;border:1px solid #9a3540;box-shadow:none}
+.btn-red:hover{background:#8d2530}
+.btn-white,.btn-white:hover{background:var(--text);color:var(--bg);box-shadow:none}
+.btn-nav-outline,.btn-nav-outline:hover,.btn-nav-outline.active{background:transparent;color:var(--text);border:1px solid var(--glass-border)}
+.btn-nav-outline:hover,.btn-nav-outline.active{border-color:var(--text);background:rgba(121,30,39,.35)}
+input,select,textarea{background:#141010;border-radius:3px}
+input:focus,select:focus,textarea:focus,:focus-visible{outline:2px solid var(--gold);outline-offset:2px;box-shadow:none}
+.hero-stage{border-radius:6px;min-height:min(760px,calc(100svh - 120px))}
+.hero-bg{animation:none}
+.hero-bg::after{background:linear-gradient(90deg,rgba(23,19,19,.96) 10%,rgba(23,19,19,.6) 55%,rgba(23,19,19,.3))}
+.hero-title{font-size:clamp(44px,6.5vw,96px);font-weight:600;letter-spacing:0;line-height:1.1}
+.hero-title em{background:none;color:inherit;-webkit-text-fill-color:currentColor}
+.hero-desc,.hero-right-box p{color:var(--mist)}
+.hero-card-tag,.about-tag{text-transform:none;letter-spacing:0;color:var(--gold)}
+.section-header{text-align:center;margin-inline:auto}
+.section-header h2{font-size:clamp(32px,4vw,52px);font-weight:600}
+.section-header h2::after{content:'';display:block;width:56px;height:2px;margin:18px auto 0;background:var(--red)}
+html,body{overflow-x:clip}
+@media(min-width:981px){.main-nav a{padding:8px 7px;font-size:13px}.header-actions .btn-red,.header-actions .btn-nav-outline{padding:8px 10px}.brand-text span{letter-spacing:.16em}}
+/* Karten */
+.dish-card,.team-card,.news-card,.job-card,.vip-card,.about-main,.about-tile,.about-photo,.apply-banner,.footer-panel{background:#1f1919;border:1px solid var(--glass-border-soft);border-radius:6px;box-shadow:none;transform:none!important}
+.dish-card:hover,.vip-card:hover,.team-card:hover,.job-card:hover,.news-card:hover,.about-tile:hover{border-color:var(--glass-border)}
+.dish-card::before,.dish-card::after,.vip-card::before,.vip-card::after,.team-card::before,.spot::before,.spot::after,.vip-chip{display:none}
+.dish-price,.vip-price{font-family:var(--font-display);color:var(--gold);background:none;-webkit-text-fill-color:currentColor}
+.vip-card{border-top:3px solid #9a9a9a}.vip-card.gold{border-top-color:var(--gold)}.vip-card.black{border-top-color:var(--red)}
+.vip-face{background:none;border:0;box-shadow:none;min-height:0;padding:0;color:var(--mist)}
+.menu-tabs-row{justify-content:center;background:none;border:0;border-bottom:1px solid var(--glass-border-soft);border-radius:0}
+.menu-tabs-row button{border-radius:0;border:0;background:none;box-shadow:none}
+.menu-tabs-row button.active{background:none;border:0;box-shadow:inset 0 -2px var(--red);color:var(--text)}
+.team-role,.team-duty,.qty-btn,.qty-stepper,.role-pill,.about-tag{border-radius:3px}
+.about-kanji,.tile-kanji{opacity:.18}
+/* Fenster */
+.modal-backdrop{background:rgba(10,8,8,.82)}
+.modal-box{background:#1e1919;border-top:3px solid var(--red);padding-bottom:max(28px,env(safe-area-inset-bottom))}
+.modal-box .field-label{color:var(--mist);letter-spacing:.04em}
+.toast{background:#2a2020;color:var(--text);border:1px solid var(--red);border-radius:4px}
+/* Mitarbeiterbereich */
+.staff-page-body{background:var(--bg)}
+.login-card,.workspace-header,.clock-hero-box,.kpi-card,.admin-banner,.staff-card,.team-member-card,.order-ticket,.pos-menu,.pos-ticket,.nj-card,.nj-col,.nj-item,.rs-card,.rs-board,.rs-side{background:#1f1919;border:1px solid var(--glass-border-soft);border-radius:6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.ws-nav,.admin-subtabs{background:none;border:0;border-bottom:1px solid var(--glass-border-soft);border-radius:0;box-shadow:none}
+.ws-tab,.admin-subtab,.pos-btn,.nj-pill,.nj-badge{border-radius:3px;box-shadow:none}
+.ws-tab.active,.admin-subtab.active{background:var(--red);border-color:#9a3540;color:#f6eedf;box-shadow:none}
+.order-ticket.done{opacity:.65}
+.pin-input{letter-spacing:.3em}
+@media(max-width:640px){.form-row{flex-direction:column}.ws-nav,.admin-subtabs{overflow-x:auto;flex-wrap:nowrap}.ws-tab,.admin-subtab{flex:none;min-height:44px}.btn-red,.btn-white,.btn-nav-outline{min-height:44px}}
+.reveal,.section-header,.vip-card,.about-main,.about-photo,.about-tile,.apply-banner,.footer-panel,.dish-card,.team-card,.news-card,.job-card{animation:none!important;opacity:1!important;filter:none!important}
+.about-main em{background:none;color:var(--gold);-webkit-text-fill-color:currentColor;font-style:normal}
+.portal-badge{background:var(--red);box-shadow:none;border-radius:3px;color:#f6eedf}

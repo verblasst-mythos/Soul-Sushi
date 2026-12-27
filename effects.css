@@ -1,0 +1,14 @@
+/* Torii-Loader rein per CSS: verschwindet auch bei JavaScript-Fehlern */
+.torii{position:fixed;inset:0;z-index:5000;display:grid;place-content:center;justify-items:center;gap:16px;background:#171313;color:#E8DCC8;letter-spacing:.2em;pointer-events:none;animation:toriiOut .3s .8s forwards}
+.torii i{position:relative;width:96px;height:72px;border-left:0}
+.torii i::before{content:'';position:absolute;top:0;left:-8px;right:-8px;height:10px;background:#791E27;border-radius:50% 50% 2px 2px/100% 100% 2px 2px;box-shadow:0 18px 0 -2px #791E27}
+.torii i::after{content:'';position:absolute;top:8px;bottom:0;left:14px;right:14px;border-left:9px solid #791E27;border-right:9px solid #791E27}
+@keyframes toriiOut{to{opacity:0;visibility:hidden}}
+body{animation:pageIn .35s ease}
+@keyframes pageIn{from{opacity:.6}}
+.petal{position:fixed;top:-16px;width:12px;height:12px;background:#E9AFBB;border-radius:12px 0 12px 0;z-index:4000;pointer-events:none;animation:fall 2.8s ease-in forwards}
+@keyframes fall{to{transform:translate(40px,105vh) rotate(320deg);opacity:.3}}
+.sound-toggle{min-height:40px;margin:10px auto;padding:0 16px;display:block;border-radius:20px;border:1px solid rgba(232,220,200,.3);background:transparent;color:#E8DCC8;cursor:pointer}
+.cursor-dot{position:fixed;left:-13px;top:-13px;width:24px;height:24px;border:1px solid rgba(201,169,106,.55);border-radius:50%;pointer-events:none;z-index:4500;opacity:0;transition:transform .08s linear}
+@media(prefers-reduced-motion:reduce){body{animation:none}.torii{display:none}}
+@media print{.torii,.cursor-dot,.sound-toggle{display:none}}

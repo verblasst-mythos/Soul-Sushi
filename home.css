@@ -1,0 +1,128 @@
+/* Phase 2 – Startseite. Liegt über theme.css, reine Optik. */
+:root{--wine:#791E27;--cream:#E8DCC8;--kin:#C9A96A;--line:rgba(232,220,200,.14)}
+.nav-toggle{display:none}
+.brand-text h1{font-family:var(--font-display)}
+.hero-bg::after{background:linear-gradient(90deg,rgba(23,19,19,.95) 8%,rgba(23,19,19,.62) 55%,rgba(23,19,19,.2))}
+.hero-logo{display:flex;align-items:center;gap:14px;margin-bottom:18px;font:600 clamp(22px,3vw,34px) var(--font-display);letter-spacing:.14em}
+.hero-logo i{font-style:normal;background:var(--wine);border-radius:6px;padding:6px 12px;letter-spacing:0;transform:rotate(-3deg)}
+.lantern{position:absolute;top:0;width:34px;height:48px;margin-top:34px;border-radius:14px;background:repeating-linear-gradient(#8f2630 0 7px,#6d1a22 7px 9px);box-shadow:0 0 34px rgba(201,120,70,.35);z-index:0}
+.lantern::before{content:'';position:absolute;bottom:100%;left:16px;width:1px;height:34px;background:var(--kin)}
+.lantern.l1{right:44px}.lantern.l2{right:100px;transform:scale(.72)}
+.hours{border:1px solid var(--line);border-left:3px solid var(--kin);border-radius:8px;padding:12px 14px;margin:12px 0}
+.hours b{display:block;font:600 20px var(--font-display);color:var(--cream)}
+.hours span{font-size:13px;color:var(--mist)}
+.ticker{display:block;transform:none;margin:24px 0 0;padding:14px 0;background:var(--wine);border:0;box-shadow:none}
+.ticker span,.ticker span.fill{font-size:22px;color:var(--cream);-webkit-text-stroke:0}
+.ticker i{color:var(--kin);text-shadow:none;font-size:18px}
+.content-section::before{content:'';display:block;height:28px;margin-bottom:36px;opacity:.8;background:radial-gradient(circle at 50% 100%,transparent 9px,var(--wine) 10px 11px,transparent 12px 17px,var(--wine) 18px 19px,transparent 20px) 0 0/40px 28px}
+.section-header h2::before{color:var(--kin);margin-right:.35em}
+#news h2::before{content:'報'}#speisekarte h2::before{content:'品'}#vip h2::before{content:'会'}#team h2::before{content:'人'}#jobs h2::before{content:'職'}#about h2::before{content:'心'}
+.dish-card,.team-card,.news-card,.job-card{border-radius:12px;transition:border-color .2s,translate .2s}
+.dish-card:hover,.team-card:hover,.job-card:hover,.news-card:hover{translate:0 -4px;border-color:rgba(232,220,200,.4)}
+.btn-red,.btn-white,.btn-nav-outline{border-radius:24px}
+.menu-tabs-row button{border-radius:0}
+@media(min-width:901px){
+ #speisekarte{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:24px;align-items:start}
+ #speisekarte::before,#speisekarte .section-header{grid-column:1/-1}
+ #menuTabsContainer{flex-direction:column;align-items:stretch;border:0;position:sticky;top:100px;margin:0}
+ #menuTabsContainer button{justify-content:flex-start;text-align:left;border-left:3px solid var(--line);padding:12px 14px}
+ #menuTabsContainer button.active{box-shadow:none;border-left-color:var(--wine);background:rgba(121,30,39,.25)}
+}
+.vip-card{border-radius:14px;--tier:#B9BCC2;border:1px solid var(--tier);border-top-width:3px;background:repeating-linear-gradient(60deg,transparent 0 22px,rgba(232,220,200,.035) 22px 23px),repeating-linear-gradient(-60deg,transparent 0 22px,rgba(232,220,200,.035) 22px 23px),#211B1B;position:relative;overflow:hidden}
+.vip-card.gold{--tier:var(--kin);border-top-color:var(--kin)}
+.vip-card.black{--tier:#A8434E;border-top-color:#A8434E;background-color:#0E0C0C}
+.vip-card.silver h3{color:#D4D7DC}.vip-card.gold h3{color:var(--kin)}
+.vip-card::after{display:block!important;position:absolute;right:14px;top:10px;font:600 44px var(--font-display);color:var(--tier);opacity:.35;pointer-events:none;background:none;inset:10px 14px auto auto;width:auto;height:auto}
+.vip-card.silver::after{content:'銀'}.vip-card.gold::after{content:'金'}.vip-card.black::after{content:'黒'}
+.footer-hours{font-size:13px;color:var(--mist)}
+@media(max-width:980px){
+ .site-header{flex-wrap:wrap;justify-content:space-between}
+ .nav-toggle{display:inline-flex;align-items:center;min-height:44px}
+ .main-nav{display:none;position:absolute;top:calc(100% + 6px);bottom:auto;left:0;right:0;transform:none;width:auto;flex-direction:column;background:#1f1919;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:70vh;overflow-y:auto}
+ .site-header.nav-open .main-nav{display:flex}
+ .main-nav a{text-align:left;padding:14px 12px;flex:none}
+ .header-actions{width:100%}.header-actions button{flex:1;min-height:44px}
+}
+@media(max-width:640px){
+ .hero-stage{border-radius:8px}.lantern{display:none}
+ #menuGridContainer{grid-template-columns:1fr 1fr;gap:10px}
+ #menuGridContainer .dish-card{padding:12px;min-width:0;overflow-wrap:anywhere;hyphens:auto}
+ #menuGridContainer .dish-top,#menuGridContainer .dish-actions{flex-direction:column;align-items:stretch;gap:8px}
+ #menuGridContainer .qty-stepper{justify-content:space-between}
+ #menuGridContainer .dish-actions .btn-red{padding:10px 6px;font-size:13px;white-space:normal;width:100%}
+}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.dish-card,.team-card,.news-card,.job-card{transition:none}.dish-card:hover,.team-card:hover,.job-card:hover,.news-card:hover{translate:none}}
+.menu-tabs-row button.active{background:rgba(121,30,39,.45);color:var(--cream)}
+.vip-card::after{transform:none!important;animation:none!important;opacity:.45!important;z-index:1}
+@media(max-width:640px){#menuGridContainer .dish-card h4{font-size:15px}#menuGridContainer .dish-price{font-size:18px}}
+@media(max-width:359px){#menuGridContainer{grid-template-columns:1fr}}
+
+/* Phase 3 – Speisekarte und Warenkorb */
+.dish-media{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(60deg,transparent 0 18px,rgba(232,220,200,.05) 18px 19px),#2B2222;margin-bottom:12px}
+.dish-open{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;cursor:pointer}
+.dish-kanji{position:absolute;inset:0;display:grid;place-items:center;font:600 56px var(--font-display);color:var(--kin);opacity:.55}
+.dish-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.dish-card:hover .dish-media img{transform:scale(1.05)}
+.fav-btn{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(23,19,19,.85);color:var(--cream);font-size:20px;cursor:pointer}
+.fav-btn.on{color:#E2707C}
+#menuGridContainer .dish-card{display:flex;flex-direction:column}
+#menuGridContainer .dish-desc{flex:1}
+#menuGridContainer .dish-actions{flex-wrap:wrap}
+#menuGridContainer .dish-card{animation:dishIn .45s ease both!important}
+@keyframes dishIn{from{opacity:0;transform:translateY(12px)}}
+#dishDetail{max-height:92dvh;overflow-y:auto}
+#dishDetail .dish-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.fly-dot{position:fixed;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--kin);z-index:3000;pointer-events:none}
+#cartModal{justify-content:flex-end;align-items:stretch;padding:0}
+#cartModal .modal-box{width:min(440px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0;overflow-y:auto;border-radius:12px 0 0 12px;padding-bottom:0}
+#cartModal .form-row{position:sticky;bottom:0;background:#1e1919;padding:12px 0 max(16px,env(safe-area-inset-bottom));margin:0}
+#cartModal .btn-red,#cartModal .form-row button{min-height:48px}
+.cart-list{max-height:none}
+.cart-row{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cart-name span{display:block;font-size:12px;color:var(--mist)}
+.cart-row .qty-stepper{justify-self:start}
+.cart-row .qty-btn{min-width:40px;min-height:40px}
+.cart-remove{justify-self:end;min-height:40px;background:none;border:0;color:#E2707C;cursor:pointer;text-decoration:underline}
+.cart-empty{text-align:center;color:var(--mist)}
+@media(max-width:640px){
+ #cartModal{align-items:flex-end}
+ #cartModal .modal-box{width:100%;height:auto;max-height:90dvh;border-radius:18px 18px 0 0}
+ .dish-kanji{font-size:40px}
+}
+@media(prefers-reduced-motion:reduce){#menuGridContainer .dish-card{animation:none!important}.dish-media img{transition:none}.dish-card:hover .dish-media img{transform:none}}
+
+/* Phase 4 – Kundenbereich */
+.modal-box.dash{max-width:720px;width:100%;max-height:92dvh;overflow-y:auto}
+.dash-card{--tier:var(--line);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:16px;border:1px solid var(--tier);margin:12px 0;background:repeating-linear-gradient(60deg,transparent 0 22px,rgba(232,220,200,.045) 22px 23px),repeating-linear-gradient(-60deg,transparent 0 22px,rgba(232,220,200,.045) 22px 23px),#241d1d}
+.dash-card.silver{--tier:#B9BCC2;background-color:#2a2a2e}.dash-card.gold{--tier:#C9A96A;background-color:#2c2417}.dash-card.black{--tier:#A8434E;background-color:#0E0C0C}
+.dash-card strong{font:600 30px var(--font-display);margin-top:24px;color:var(--cream)}
+.dash-brand{font-size:12px;letter-spacing:.14em;color:var(--mist)}
+.dash-kanji{position:absolute;right:20px;bottom:8px;font:600 76px var(--font-display);color:var(--tier);opacity:.5}
+.dash-card::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);transform:translateX(-100%);animation:shine 1.4s .3s ease;pointer-events:none}
+.dash-card.none::after{display:none}
+@keyframes shine{to{transform:translateX(100%)}}
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dash-stats div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.dash-stats b{display:block;font:600 24px var(--font-display);color:var(--kin)}
+.dash-stats small{font-size:11px;color:var(--mist)}
+.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.dash-grid section{border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.dash-grid h4{margin:0 0 8px;font-family:var(--font-display)}
+.dash-list,.dash-perks{margin:0;padding:0;list-style:none}
+.dash-perks li{padding:4px 0;font-size:13px}
+.dash-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dash-list small{display:block;color:var(--mist)}
+.dash-list em{color:var(--kin);font-size:12px}
+.dash-list button{min-height:40px;padding:0 12px;font-size:12px}
+@media(max-width:640px){.dash-grid{grid-template-columns:1fr}.dash-stats{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.dash-card::after{display:none}}
+
+/* Phase 6 – Responsive Feinschliff */
+html,body{max-width:100%}
+@media(min-width:641px) and (max-width:900px){#menuGridContainer{grid-template-columns:repeat(2,minmax(0,1fr))}.vip-grid{grid-template-columns:1fr}}
+@media(min-width:1700px){#menuGridContainer{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){input,select,textarea{font-size:16px}.footer-links a{display:inline-block;padding:10px 6px}}
+
+/* Seigaiha-Muster auf dem Seitenhintergrund */
+body{background-color:#171313!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' fill='none' stroke='%23a8434e' stroke-opacity='.28'%3E%3Cg id='w'%3E%3Ccircle cx='40' cy='40' r='38'/%3E%3Ccircle cx='40' cy='40' r='28'/%3E%3Ccircle cx='40' cy='40' r='18'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='0' cy='20' r='19'/%3E%3Ccircle cx='0' cy='20' r='9'/%3E%3Ccircle cx='80' cy='20' r='19'/%3E%3Ccircle cx='80' cy='20' r='9'/%3E%3C/g%3E%3C/svg%3E")!important}
+.status-dot-green.closed{background:var(--red,#ff5a47);animation:none}

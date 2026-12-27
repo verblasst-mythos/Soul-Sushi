@@ -64,44 +64,8 @@
   });
 
   route('POST', '/api/customer/register', async b => wrap(await rpc('api_customer_register', { p_username: b.username, p_password: b.password })));
-  // Ehren-VIP (nur von Mitarbeitern vergeben): Rabatt und Anzeige beim Login ergänzen
-  async function addSpecialVip(d, b) {
-    try {
-      if (!d || d.error || !d.customer) return;
-      const sv = await rpc('api_special_vip_state', { p_username: b.username, p_password: b.password });
-      if (!sv || !sv.active) return;
-      const c = d.customer;
-      c.specialVip = sv;
-      c.discount = Math.max(Number(c.discount) || 0, Number(sv.discount) || 0);
-      if (!c.vipStatus || c.vipStatus === 'Kein') { c.vipStatus = sv.tier; if (sv.expiresAt) c.vipUntil = sv.expiresAt; }
-    } catch (e) { /* SQL noch nicht eingespielt: normales Verhalten */ }
-  }
-  route('POST', '/api/customer/login', async b => {
-    const d = await rpc('api_customer_login', { p_username: b.username, p_password: b.password });
-    await addSpecialVip(d, b);
-    return wrap(d);
-  });
-  // VIP-Anträge laufen jetzt über den Chat-Weg (api_vip_request_create) + Discord-Bot; die alte api_vip_apply wird nicht mehr genutzt.
-  route('POST', '/api/vip/apply', async b => wrap(await rpc('api_vip_request_create', { p_username: b.username, p_password: b.password, p_phone: b.phone, p_tier: b.tier })));
-  route('POST', '/api/vip/requests/mine', async b => wrap(await rpc('api_vip_requests_mine', { p_username: b.username, p_password: b.password })));
-  route('POST', '/api/vip/chat/send', async b => wrap(await rpc('api_vip_chat_send', { p_username: b.username, p_password: b.password, p_request_id: Number(b.requestId), p_body: b.body })));
-  route('POST', '/api/staff/vipchat', async () => {
-    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
-    return wrap(await rpc('api_staff_vip_requests', { p_token: token }));
-  });
-  route('POST', '/api/staff/vipchat/send', async b => {
-    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
-    return wrap(await rpc('api_staff_vip_chat_send', { p_token: token, p_request_id: Number(b.requestId), p_body: b.body, p_by: b.by || '' }));
-  });
-  route('POST', '/api/staff/vipchat/decide', async b => {
-    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
-    return wrap(await rpc('api_staff_vip_decide', { p_token: token, p_request_id: Number(b.requestId), p_status: b.status, p_by: b.by || '' }));
-  });
-
-  route('POST', '/api/staff/vipchat/delete', async b => {
-    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
-    return wrap(await rpc('api_staff_vip_delete', { p_token: token, p_request_id: b.requestId ? Number(b.requestId) : null, p_only_rejected: !!b.onlyRejected }));
-  });
+  route('POST', '/api/customer/login', async b => wrap(await rpc('api_customer_login', { p_username: b.username, p_password: b.password })));
+  route('POST', '/api/vip/apply', async b => wrap(await rpc('api_vip_apply', { p_username: b.username, p_phone: b.phone, p_tier: b.tier })));
 
   // Termine (Kunde: anfragen / eigene ansehen)
   route('POST', '/api/appointments', async b => wrap(await rpc('api_appointment_create', { p_username: b.username || '', p_password: b.password || '', p: b })));
@@ -123,6 +87,9 @@
   route('POST', '/api/discounts/add', async b => staff('discount_add', () => b)());
   route('PUT', '/api/discounts/:id', async (b, [id]) => staff('discount_update', () => Object.assign({}, b, { id }))());
   route('DELETE', '/api/discounts/:id', async (b, [id]) => staff('discount_delete', () => ({ id }))());
+  route('POST', '/api/vip-tiers/add', async b => staff('vip_tier_add', () => b)());
+  route('PUT', '/api/vip-tiers/:id', async (b, [id]) => staff('vip_tier_update', () => Object.assign({}, b, { id }))());
+  route('DELETE', '/api/vip-tiers/:id', async (b, [id]) => staff('vip_tier_delete', () => ({ id }))());
   route('POST', '/api/news/add', async b => staff('news_add', () => b)());
   route('PUT', '/api/news/:id', async (b, [id]) => staff('news_update', () => Object.assign({}, b, { id }))());
   route('DELETE', '/api/news/:id', async (b, [id]) => staff('news_delete', () => ({ id }))());
@@ -143,34 +110,6 @@
   route('DELETE', '/api/appointments/:id', async (b, [id]) => staff('appointment_delete', () => ({ id }))());
   route('PUT', '/api/admin/customer/:id', async (b, [id]) => staff('customer_update', () => Object.assign({}, b, { id }))());
   route('DELETE', '/api/admin/customer/:id', async (b, [id]) => staff('customer_delete', () => ({ id }))());
-
-
-  // Adventskalender (Kunde) + Gewinn-Übersicht (Mitarbeiter)
-  route('POST', '/api/advent/state', async b => wrap(await rpc('api_advent_state', { p_username: b.username, p_password: b.password })));
-  route('POST', '/api/advent/open', async b => wrap(await rpc('api_advent_open', { p_username: b.username, p_password: b.password, p_day: Number(b.day) })));
-  route('POST', '/api/staff/advent', async () => {
-    const token = getToken();
-    if (!token) return out({ error: 'Nicht angemeldet' }, 401);
-    return wrap(await rpc('api_staff_advent', { p_token: token }));
-  });
-  route('POST', '/api/staff/advent/redeem', async b => {
-    const token = getToken();
-    if (!token) return out({ error: 'Nicht angemeldet' }, 401);
-    return wrap(await rpc('api_staff_advent_redeem', { p_token: token, p_id: Number(b.id), p_redeemed: !!b.redeemed }));
-  });
-
-  route('POST', '/api/staff/svip', async () => {
-    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
-    return wrap(await rpc('api_staff_special_vip', { p_token: token }));
-  });
-  route('POST', '/api/staff/svip/grant', async b => {
-    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
-    return wrap(await rpc('api_staff_special_vip_grant', { p_token: token, p_username: b.username, p_tier: b.tier, p_discount: Number(b.discount), p_days: Number(b.days) || 0, p_by: b.by || '' }));
-  });
-  route('POST', '/api/staff/svip/revoke', async b => {
-    const token = getToken(); if (!token) return out({ error: 'Nicht angemeldet' }, 401);
-    return wrap(await rpc('api_staff_special_vip_revoke', { p_token: token, p_id: Number(b.id) }));
-  });
 
   window.fetch = function (input, init) {
     const url = typeof input === 'string' ? input : input.url;

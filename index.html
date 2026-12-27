@@ -5,15 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SOUL SUSHI — Japanese Kitchen</title>
     <meta name="description" content="Soul Sushi Japanese Kitchen – Speisekarte, Tischreservierung, VIP Club und Jobs.">
-    <meta name="theme-color" content="#070912">
+    <meta name="theme-color" content="#171313">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%23c82333%27/%3E%3Ctext x=%2750%27 y=%2770%27 font-size=%2765%27 text-anchor=%27middle%27 fill=%27%23f1e9da%27%3E魂%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="glass.css">
     <link rel="stylesheet" href="site.css">
-    <link rel="stylesheet" href="xmas.css">
+    <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="effects.css">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="SOUL SUSHI — Japanese Kitchen">
+<meta property="og:description" content="Speisekarte, Tischreservierung, VIP Club und Jobs. Ein fiktives Roleplay-Projekt.">
 </head>
 <body>
+<div class="torii" aria-hidden="true"><i></i>SOUL SUSHI</div>
 
     <!-- Ladenbesitzer & Made by -->
     <div class="top-watermark-bar">
@@ -30,8 +38,8 @@
             </div>
         </a>
 
-        <nav class="main-nav" aria-label="Hauptnavigation">
-            <a href="#advent" class="nav-link">🎄 Advent</a>
+        <button type="button" class="btn-nav-outline nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav">☰ Menü</button>
+<nav id="mainNav" class="main-nav" aria-label="Hauptnavigation">
             <a href="#speisekarte" class="nav-link">Speisekarte</a>
             <a href="#vip" class="nav-link">VIP Club</a>
             <a href="#team" class="nav-link">Team</a>
@@ -54,9 +62,11 @@
             <div class="hero-bg" aria-hidden="true"></div>
             <div class="hero-kanji" aria-hidden="true">魂</div>
             <div id="embers" aria-hidden="true"></div>
+<span class="lantern l1" aria-hidden="true"></span><span class="lantern l2" aria-hidden="true"></span>
 
             <div class="hero-content">
-                <span class="eyebrow-red">Sushi Bar in Köln, PLZ 7000</span>
+                <div class="hero-logo"><i aria-hidden="true">魂</i>SOUL SUSHI</div>
+<span class="eyebrow-red">Sushi Bar in Köln, PLZ 7000</span>
                 <h2 class="hero-title"><span class="line">Handwerk,</span><span class="line">das man</span><span class="line"><em>schmeckt.</em></span></h2>
                 <p class="hero-desc">Frischer Fisch, gereifter Reis und Meisterarbeit von Hand — gegründet aus Leidenschaft zur japanischen Küche, direkt in Köln.</p>
                 <div class="hero-buttons">
@@ -83,7 +93,8 @@
                     <span class="hero-card-tag">Köln · PLZ 7000</span>
                     <h3>Dein Hotspot <br>in Köln.</h3>
                     <p>Erlebe exzellentes Sushi und japanische Gastfreundschaft im Herzen von Köln (PLZ 7000).</p>
-                    <div class="hero-stats">
+                    <div class="hours"><b>Täglich 18–22 Uhr</b><span>Unsere Primetime. Natürlich sind wir auch 24/7 da – bzw. wann es uns passt.</span></div>
+<div class="hero-stats">
                         <div class="stat"><small>Status</small><b><span class="status-dot-green"></span><span id="heroStatusSpan">GEÖFFNET</span></b></div>
                         <div class="stat"><small>Team</small><b id="heroActiveStaff">1 im Dienst</b></div>
                         <div class="stat"><small>Auslastung</small><b id="heroWorkload">Niedrig</b></div>
@@ -97,9 +108,9 @@
 
     <div class="ticker" aria-hidden="true">
         <div class="ticker-track">
-            <span>Frischer Fisch</span><i>✦</i><span class="fill">Gereifter Reis</span><i>✦</i><span>Handwerk von Meisterhand</span><i>✦</i><span class="fill">Soul Sushi</span><i>✦</i><span>Köln</span><i>✦</i><span class="fill">🎄 Frohe Weihnachten</span><i>✦</i><span>Adventskalender ab 1. Dezember</span><i>✦</i>
-            <span>Frischer Fisch</span><i>✦</i><span class="fill">Gereifter Reis</span><i>✦</i><span>Handwerk von Meisterhand</span><i>✦</i><span class="fill">Soul Sushi</span><i>✦</i><span>Köln</span><i>✦</i><span class="fill">🎄 Frohe Weihnachten</span><i>✦</i><span>Adventskalender ab 1. Dezember</span><i>✦</i>
-        </div>
+<span>魂 Soul Sushi</span><i>✿</i><span>日本料理</span><i>✿</i><span>Japanese Kitchen</span><i>✿</i><span>新鮮 Frisch</span><i>✿</i><span>職人 Handwerk</span><i>✿</i><span>Primetime 18–22 Uhr</span><i>✿</i>
+<span>魂 Soul Sushi</span><i>✿</i><span>日本料理</span><i>✿</i><span>Japanese Kitchen</span><i>✿</i><span>新鮮 Frisch</span><i>✿</i><span>職人 Handwerk</span><i>✿</i><span>Primetime 18–22 Uhr</span><i>✿</i>
+</div>
     </div>
 
     <main>
@@ -109,19 +120,6 @@
                 <h2>Neuigkeiten</h2>
             </div>
             <div id="newsGrid" class="news-grid"></div>
-        </section>
-
-        <section id="advent" class="content-section">
-            <div class="xm-teaser">
-                <div>
-                    <span class="section-eyebrow">🎄 1. – 24. Dezember</span>
-                    <h3>Der Soul Sushi<br>Adventskalender</h3>
-                    <p>24 Türchen, 24 Gewinne: von Soul Bowl und Matcha über Rabatte bis zum Hauptpreis an Heiligabend. Einfach einloggen, Türchen öffnen und den Code im Restaurant zeigen.</p>
-                    <div class="xm-count" id="xmCount" aria-label="Countdown bis Heiligabend"></div>
-                    <a href="profil.html#advent" class="btn-red">🎁 TÜRCHEN ÖFFNEN</a>
-                </div>
-                <div class="xm-mini" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span></div>
-            </div>
         </section>
 
         <section id="speisekarte" class="content-section">
@@ -170,16 +168,6 @@
                     </div>
                     <button type="button" class="btn-white full-width" onclick="openVipApplyModal('Black VIP')">Black Mitglied werden</button>
                 </div>
-                <div class="vip-card legend">
-                    <div class="vip-face"><span class="vip-chip" aria-hidden="true"></span><span class="vip-brand">魂 SOUL</span></div>
-                    <div class="vip-body">
-                        <span class="vip-tier-label">Nicht käuflich</span>
-                        <h3>Soul Legend VIP</h3>
-                        <div class="vip-price vip-price-text">Nur auf Einladung</div>
-                        <ul class="vip-features"><li>Wird ausschließlich von unserem Team vergeben</li><li>Kein Kauf und keine Bewerbung möglich</li><li>Rabatt und Dauer legt das Team fest</li></ul>
-                    </div>
-                    <button type="button" class="btn-nav-outline full-width" disabled style="opacity:.7;cursor:not-allowed;">🔒 Kein Kaufweg – nur vom Team</button>
-                </div>
             </div>
         </section>
 
@@ -216,7 +204,7 @@
                     </div>
                 </div>
                 <figure class="about-photo glass">
-                    <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=1100&q=80" alt="Frisch zubereitetes Sushi" loading="lazy">
+                    <img loading="lazy" decoding="async" width="1100" height="733" src="https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=1100&q=80" alt="Frisch zubereitetes Sushi" loading="lazy">
                     <figcaption><span>Köln · PLZ 7000</span><b>Handwerk, das man schmeckt.</b></figcaption>
                 </figure>
                 <div class="about-tile glass spot"><span class="tile-kanji" aria-hidden="true">新鮮</span><div><span class="tile-no">01 · Shinsen</span><h4>Kompromisslose Frische</h4></div></div>
@@ -235,7 +223,8 @@
                     <span>© 2026 Soul Sushi Japanese Kitchen Köln. Alle Rechte vorbehalten.</span>
                 </div>
             </div>
-            <nav class="footer-links" aria-label="Fußnavigation">
+            <p class="footer-hours">Primetime täglich 18–22 Uhr · auch 24/7, wann es uns passt</p>
+<nav class="footer-links" aria-label="Fußnavigation">
                 <a href="#speisekarte">Speisekarte</a>
                 <a href="#vip">VIP Club</a>
                 <a href="#team">Team</a>
@@ -256,10 +245,10 @@
             <div id="authErrorMsg" class="auth-error" style="display: none;"></div>
 
             <form id="authForm" onsubmit="handleCustomerAuth(event)">
-                <label class="field-label">BENUTZERNAME</label>
+                <label class="field-label" for="authUsername">BENUTZERNAME</label>
                 <input type="text" id="authUsername" required placeholder="Dein Benutzername">
 
-                <label class="field-label">PASSWORT</label>
+                <label class="field-label" for="authPassword">PASSWORT</label>
                 <input type="password" id="authPassword" required placeholder="••••••••">
 
                 <div class="form-row stack">
@@ -272,35 +261,46 @@
     </div>
 
     <!-- KUNDEN PROFIL DASHBOARD MODAL -->
-    <div class="modal-backdrop" id="customerProfileModal">
-        <div class="modal-box" style="max-width: 480px;">
-            <button type="button" class="profile-close-btn" onclick="closeCustomerAuthModal()" aria-label="Profil schließen" title="Schließen">&times;</button>
-            <h3 id="profileUsernameTitle">Willkommen</h3>
-            <div class="profile-card">
-                <p><strong>Kundenstatus:</strong> <span id="profileVipBadge" style="color: var(--lantern);">Kein VIP</span></p>
-                <p><strong>Stammkunden-Status:</strong> <span id="profileStammBadge">Nein</span></p>
-                <p><strong>Hausverbot:</strong> <span id="profileHausverbotBadge" style="color: var(--matcha);">Nein</span></p>
-                <p><strong>Dein Rabatt:</strong> <span id="profileDiscount" style="color: var(--matcha);">0 %</span></p>
-                <p id="profileVipUntilRow" style="display:none;"><strong>VIP gültig bis:</strong> <span id="profileVipUntil"></span></p>
-                <p id="profileVipNotice" class="profile-notice" style="display:none;"></p>
-            </div>
-            <div class="profile-appts">
-                <p><strong>Deine Termine</strong></p>
-                <div id="profileAppointments"></div>
-            </div>
-            <a href="profil.html" class="btn-white full-width" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px;">🎁 MEIN PROFIL &amp; ADVENTSKALENDER</a>
-            <button type="button" class="btn-red full-width" onclick="customerLogout()">ABMELDEN</button>
-        </div>
-    </div>
+    <div class="modal-backdrop" id="customerProfileModal" onclick="if(event.target===this)closeCustomerAuthModal()">
+<div class="modal-box dash" role="dialog" aria-modal="true" aria-labelledby="profileUsernameTitle">
+<button type="button" class="profile-close-btn" onclick="closeCustomerAuthModal()" aria-label="Profil schließen" title="Schließen">&times;</button>
+<h3 id="profileUsernameTitle">Willkommen</h3>
+<p id="profileVipNotice" class="profile-notice" style="display:none;"></p>
+<div id="dashCard" class="dash-card none">
+<span class="dash-brand">魂 SOUL SUSHI · VIP CLUB</span><span id="dashKanji" class="dash-kanji" aria-hidden="true">魂</span>
+<strong id="dashTier">Noch kein VIP</strong><span id="dashName"></span>
+<span id="profileVipUntilRow" style="display:none;">Gültig bis <span id="profileVipUntil"></span></span>
+</div>
+<div class="dash-stats">
+<div><b id="statDiscount">0 %</b><small>Rabatt</small></div>
+<div><b id="statDays">–</b><small>VIP-Tage übrig</small></div>
+<div><b id="statAppts">–</b><small>Termine</small></div>
+<div><b id="statFavs">0</b><small>Favoriten</small></div>
+</div>
+<div class="dash-grid">
+<section><h4>Deine Vorteile</h4><ul id="dashPerks" class="dash-perks"></ul></section>
+<section><h4>VIP-Stufen</h4><ul id="dashLadder" class="dash-list"></ul></section>
+<section><h4>Favoriten</h4><ul id="dashFavs" class="dash-list"></ul></section>
+<section class="profile-appts"><h4>Deine Termine</h4><div id="profileAppointments"></div></section>
+<section><h4>Profil</h4>
+<p>VIP-Status: <span id="profileVipBadge">Kein VIP</span></p>
+<p>Stammkunde: <span id="profileStammBadge">Nein</span></p>
+<p>Hausverbot: <span id="profileHausverbotBadge">Nein</span></p>
+<p>Dein Rabatt: <span id="profileDiscount">0 %</span></p>
+</section>
+</div>
+<button type="button" class="btn-red full-width" onclick="customerLogout()">ABMELDEN</button>
+</div>
+</div>
 
-    <!-- VIP BEWERBUNGS MODAL -->
+<!-- VIP BEWERBUNGS MODAL -->
     <div class="modal-backdrop" id="vipApplyModal">
         <div class="modal-box" style="max-width: 420px;">
             <h3 id="vipApplyTitle">VIP Mitglied werden</h3>
             <p class="modal-lead">Bitte gib deine Handynummer an, damit unsere Leitungsebene deinen Antrag bearbeiten kann.</p>
             <form onsubmit="submitVipApplication(event)">
                 <input type="hidden" id="vipApplyTier">
-                <label class="field-label">HANDYNUMMER</label>
+                <label class="field-label" for="vipApplyPhone">HANDYNUMMER</label>
                 <input type="tel" id="vipApplyPhone" required placeholder="+49 176 ...">
                 <div class="form-row">
                     <button type="button" class="btn-nav-outline full-width" onclick="closeVipApplyModal()">Abbrechen</button>
@@ -315,15 +315,15 @@
         <div class="modal-box">
             <h3>Termin anfragen</h3>
             <form onsubmit="submitAppointment(event)">
-                <label class="field-label">NAME</label>
+                <label class="field-label" for="apptName">NAME</label>
                 <input type="text" id="apptName" required maxlength="60" placeholder="Dein Name">
-                <label class="field-label">ANLIEGEN</label>
+                <label class="field-label" for="apptConcern">ANLIEGEN</label>
                 <input type="text" id="apptConcern" required maxlength="400" placeholder="Worum geht es?">
-                <label class="field-label">DATUM</label>
+                <label class="field-label" for="apptDateInput">DATUM</label>
                 <input type="text" id="apptDateInput" class="date-pick" readonly required placeholder="Datum im Kalender wählen" autocomplete="off">
-                <label class="field-label">UHRZEIT</label>
+                <label class="field-label" for="apptTimeInput">UHRZEIT</label>
                 <input type="time" id="apptTimeInput" required>
-                <label class="field-label">TELEFONNUMMER</label>
+                <label class="field-label" for="apptPhone">TELEFONNUMMER</label>
                 <input type="tel" id="apptPhone" required maxlength="40" placeholder="+49 176 ...">
                 <div class="form-row" style="margin-top:20px;">
                     <button type="button" class="btn-nav-outline full-width" onclick="closeAppointmentModal()">Abbrechen</button>
@@ -337,24 +337,24 @@
         <div class="modal-box">
             <h3>Reservierung anfragen</h3>
             <form onsubmit="submitReservation(event)">
-                <label class="field-label">NAME</label>
+                <label class="field-label" for="resName">NAME</label>
                 <input type="text" id="resName" required placeholder="Dein Name">
-                <label class="field-label">PERSONENANZAHL</label>
+                <label class="field-label" for="resGuests">PERSONENANZAHL</label>
                 <input type="number" id="resGuests" min="1" max="20" value="2" required>
-                <label class="field-label">DATUM</label>
+                <label class="field-label" for="resDate">DATUM</label>
                 <input type="text" id="resDate" class="date-pick" readonly required placeholder="Datum im Kalender wählen" autocomplete="off">
-                <label class="field-label">UHRZEIT</label>
+                <label class="field-label" for="resTime">UHRZEIT</label>
                 <input type="time" id="resTime" value="19:00" required>
                 <label class="field-label">TISCH WÄHLEN (OPTIONAL)</label>
                 <div id="resMap" class="fp-wrap"></div>
-                <label class="field-label">TELEFONNUMMER</label>
+                <label class="field-label" for="resPhone">TELEFONNUMMER</label>
                 <input type="tel" id="resPhone" required maxlength="40" placeholder="+49 176 ...">
-                <label class="field-label">BEREICH</label>
+                <label class="field-label" for="resType">BEREICH</label>
                 <select id="resType">
                     <option value="Hauptraum">Hauptraum</option>
                     <option value="Sushi Bar">Sushi Bar</option>
                 </select>
-                <label class="field-label">ANMERKUNGEN (OPTIONAL)</label>
+                <label class="field-label" for="resNotes">ANMERKUNGEN (OPTIONAL)</label>
                 <textarea id="resNotes" rows="2" maxlength="500" placeholder="Allergien, Anlass, Wünsche …"></textarea>
                 <div class="form-row" style="margin-top:20px;">
                     <button type="button" class="btn-nav-outline full-width" onclick="closeReservationModal()">Abbrechen</button>
@@ -370,13 +370,13 @@
             <div id="cartItemsList" class="cart-list"></div>
             <div class="cart-total-row"><span>Gesamtsumme:</span><strong id="cartModalTotal">0,00 €</strong></div>
             <h4 class="cart-sub">Lieferdaten</h4>
-            <label class="field-label">NAME</label>
+            <label class="field-label" for="orderName">NAME</label>
             <input type="text" id="orderName" required maxlength="60" placeholder="Vor- und Nachname" autocomplete="name">
-            <label class="field-label">PLZ</label>
+            <label class="field-label" for="orderZip">PLZ</label>
             <input type="text" id="orderZip" required maxlength="10" inputmode="numeric" placeholder="z. B. 50667" autocomplete="postal-code">
-            <label class="field-label">TELEFONNUMMER</label>
+            <label class="field-label" for="orderPhone">TELEFONNUMMER</label>
             <input type="tel" id="orderPhone" required maxlength="40" placeholder="+49 176 ..." autocomplete="tel">
-            <label class="field-label">ANMERKUNGEN (OPTIONAL)</label>
+            <label class="field-label" for="orderNotes">ANMERKUNGEN (OPTIONAL)</label>
             <textarea id="orderNotes" rows="2" maxlength="500" placeholder="Klingelname, Allergien, Wünsche …"></textarea>
             <div class="form-row" style="margin-top:20px;">
                 <button type="button" class="btn-nav-outline full-width" onclick="closeCartModal()">Schließen</button>
@@ -385,13 +385,17 @@
         </div>
     </div>
 
-    <div id="toast" class="toast"></div>
+    <div class="modal-backdrop" id="dishModal" onclick="if(event.target===this)closeDish()">
+<div class="modal-box" id="dishDetail" role="dialog" aria-modal="true" aria-labelledby="dishDetailTitle" style="max-width:440px"></div>
+</div>
+
+<div id="toast" class="toast"></div>
     <script src="config.js"></script>
     <script src="api.js"></script>
     <script src="floorplan.js"></script>
-    <script src="app.js"></script>
+    <script src="bilder.js"></script>
+<script src="app.js"></script>
     <script src="fx.js"></script>
-    <script src="xmas.js"></script>
-    <script src="navslider.js"></script>
+<script src="effects.js"></script>
 </body>
 </html>
