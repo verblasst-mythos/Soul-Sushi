@@ -12,3 +12,11 @@ body{animation:pageIn .35s ease}
 .cursor-dot{position:fixed;left:-13px;top:-13px;width:24px;height:24px;border:1px solid rgba(201,169,106,.55);border-radius:50%;pointer-events:none;z-index:4500;opacity:0;transition:transform .08s linear}
 @media(prefers-reduced-motion:reduce){body{animation:none}.torii{display:none}}
 @media print{.torii,.cursor-dot,.sound-toggle{display:none}}
+.has-logo{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;padding:0!important}
+.has-logo::before,.has-logo::after{display:none!important}
+.brand-logo{display:block;width:100%;height:100%;object-fit:contain}
+.emblem-badge.has-logo{width:64px;height:64px;flex:none}
+.hero-logo i.has-logo{width:110px;height:110px}
+.vip-brand.has-logo{display:inline-block;width:52px;height:52px}
+.torii i.has-logo{width:140px;height:140px}
+@media(max-width:640px){.emblem-badge.has-logo{width:48px;height:48px}.hero-logo i.has-logo{width:76px;height:76px}}

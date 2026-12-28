@@ -128,7 +128,8 @@ let menuSig = '';
 const euro = v => Number(v || 0).toFixed(2).replace('.', ',') + ' €';
 
 function dishImage(d) {
-    const own = (window.SOUL_BILDER || {})[d.name];
+    const norm = v => String(v).replace(/\s+/g, ' ').trim().toLowerCase();
+    const own = Object.entries(window.SOUL_BILDER || {}).find(([name]) => norm(name) === norm(d.name))?.[1];
     const kanji = { 'Hauptspeisen': '膳', 'Getränke': '茶', 'Nachspeisen': '甘' }[d.category] || '鮨';
     return `<span class="dish-kanji" aria-hidden="true">${kanji}</span>` +
         (own ? `<img src="${escHtml(own)}" alt="${escHtml(d.name)}" loading="lazy" onerror="this.remove()">` : '');
@@ -672,7 +673,8 @@ function renderDashboard() {
     const rank = names.findIndex(x => tier.toLowerCase().startsWith(x));
     const hour = new Date().getHours();
     set('profileUsernameTitle', `${hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend'}, ${c.username}`);
-    card.className = 'dash-card ' + (names[rank] || (tier ? 'silver' : 'none'));
+    const honor = tier === 'D’Antonio Special';
+    card.className = 'dash-card ' + (honor ? 'dantonio' : names[rank] || (tier ? 'silver' : 'none'));
     set('dashKanji', ['銀', '金', '黒'][rank] || '魂');
     set('dashTier', tier || 'Noch kein VIP');
     set('dashName', c.username);
@@ -685,7 +687,7 @@ function renderDashboard() {
     set('statFavs', appState ? appState.menu.filter(m => favs.includes(String(m.id))).length : 0);
 
     const perks = document.getElementById('dashPerks');
-    const source = rank >= 0 && document.querySelector(`#vip .vip-card.${names[rank]} .vip-features`);
+    const source = (honor || rank >= 0) && document.querySelector(`#vip .vip-card.${honor ? 'dantonio' : names[rank]} .vip-features`);
     perks.innerHTML = source ? source.innerHTML : '<li>Mit VIP erhältst du Rabatte und exklusive Vorteile.</li>';
 
     document.getElementById('dashLadder').innerHTML = names.map((x, i) => {
@@ -694,7 +696,7 @@ function renderDashboard() {
         const name = el.querySelector('h3').textContent;
         const price = el.querySelector('.vip-price').textContent;
         const action = i === rank ? '<em>Deine Stufe</em>'
-            : (i > rank && !c.hasHausverbot ? `<button type="button" class="btn-nav-outline" data-tier="${escHtml(name)}" onclick="closeCustomerAuthModal(); openVipApplyModal(this.dataset.tier)">Beantragen</button>` : '');
+            : (!honor && i > rank && !c.hasHausverbot ? `<button type="button" class="btn-nav-outline" data-tier="${escHtml(name)}" onclick="closeCustomerAuthModal(); openVipApplyModal(this.dataset.tier)">Beantragen</button>` : '');
         return `<li class="${x}${i === rank ? ' current' : ''}"><span><b>${escHtml(name)}</b><small>${escHtml(price)}</small></span>${action}</li>`;
     }).join('');
 

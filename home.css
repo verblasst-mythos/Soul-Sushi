@@ -126,3 +126,10 @@ html,body{max-width:100%}
 /* Seigaiha-Muster auf dem Seitenhintergrund */
 body{background-color:#171313!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' fill='none' stroke='%23a8434e' stroke-opacity='.28'%3E%3Cg id='w'%3E%3Ccircle cx='40' cy='40' r='38'/%3E%3Ccircle cx='40' cy='40' r='28'/%3E%3Ccircle cx='40' cy='40' r='18'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='0' cy='20' r='19'/%3E%3Ccircle cx='0' cy='20' r='9'/%3E%3Ccircle cx='80' cy='20' r='19'/%3E%3Ccircle cx='80' cy='20' r='9'/%3E%3C/g%3E%3C/svg%3E")!important}
 .status-dot-green.closed{background:var(--red,#ff5a47);animation:none}
+
+.credits{font-size:12px;color:var(--mist);margin:8px 0}.credits ul{list-style:none;padding:0;overflow-wrap:anywhere}.credits summary{cursor:pointer;padding:8px 0}
+
+/* D’Antonio Special */
+.vip-card.dantonio{grid-column:1/-1;--tier:#E3C27E;border:2px double #E3C27E;background-color:#2a0d12;box-shadow:0 0 30px rgba(227,194,126,.18)}
+.vip-card.dantonio h3{color:#E3C27E}.vip-card.dantonio::after{content:'特'}
+.dash-card.dantonio{--tier:#E3C27E;background-color:#2a0d12;border-width:2px}

@@ -1062,6 +1062,11 @@ function vipTierOptions(current) {
     tiers.forEach(t => {
         html += `<option value="${escHtml(t.name)}" ${current === t.name ? 'selected' : ''}>${escHtml(t.name)} (${Number(t.discount) || 0}%)</option>`;
     });
+    // D’Antonio Special: nicht käuflich, nur diese Ränge dürfen es vergeben (die Datenbank prüft das auch)
+    const honor = 'D’Antonio Special';
+    if (current === honor || ['Geschäftsführung', 'Manager', 'Developer'].includes(currentUser?.role)) {
+        html += `<option value="${honor}" ${current === honor ? 'selected' : ''}>${honor} (Ehren-VIP)</option>`;
+    }
     return html;
 }
 

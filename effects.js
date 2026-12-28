@@ -77,3 +77,30 @@
     }, { passive: true });
   }
 })();
+
+/* Firmenlogo: eine lokale Datei logo.png hat Vorrang, sonst das Bild von Imgur. Lädt keins, bleibt 魂. */
+(function () {
+  var sources = ['logo.png', 'https://i.imgur.com/yOqm5Xc.png'];
+  function place(src) {
+    document.querySelectorAll('.emblem-badge, .hero-logo i, .vip-brand, .torii i').forEach(function (el) {
+      var img = document.createElement('img');
+      img.referrerPolicy = 'no-referrer';
+      img.src = src;
+      img.alt = el.closest('.torii, .vip-brand') ? '' : 'Soul Sushi Logo';
+      img.className = 'brand-logo';
+      el.textContent = '';
+      el.appendChild(img);
+      el.classList.add('has-logo');
+    });
+    var icon = document.querySelector('link[rel="icon"]');
+    if (icon) icon.href = src;
+  }
+  (function next(i) {
+    if (i >= sources.length) return;
+    var probe = new Image();
+    probe.referrerPolicy = 'no-referrer';
+    probe.onload = function () { place(sources[i]); };
+    probe.onerror = function () { next(i + 1); };
+    probe.src = sources[i];
+  })(0);
+})();

@@ -21,7 +21,7 @@ Startseite im japanischen Stil, Öffnungszeiten, Seigaiha-Hintergrund, Produktka
 - Server nimmt manipulierte Bestellungen und Summen an (SICHERHEIT.md).
 - SQL-Stand der Datenbank ist ungeprüft.
 - VIP-Karten der Startseite sind fest eingetragen.
-- Keine Produktfotos (bilder.js), kein Benachrichtigungscenter mit Verlauf.
+- Produktfotos für 19 Speisen und Getränke (Wikimedia Commons, bilder.js; Laden noch live zu prüfen), kein Benachrichtigungscenter mit Verlauf.
 - Impressum/Datenschutz fehlen (Roleplay-Projekt).
 - Weitere Wunschfunktionen: ERWEITERUNGEN.md.
 
@@ -43,3 +43,8 @@ Achtung: Das nutzt die echte Datenbank aus config.js. Test-Bestellungen landen d
 2. Alle Dateien ins Repository laden, **ohne `all sql.txt`** (sonst öffentlich abrufbar).
 3. Mit Strg+F5 neu laden, dann Punkt 4 aus GO-LIVE.md abarbeiten.
 4. Bei Problemen die gesicherte Version zurückspielen.
+
+## Nachtrag 28.12.2026
+- Logo (effects.js): `logo.png` im Projektordner, sonst Imgur-Bild.
+- D’Antonio Special (nicht käuflich; Vergabe: Geschäftsführung, Manager, Developer) und VIP-Laufzeit 1 Monat.
+- SQL zerlegt und zusammengeführt (Ordner sql/, siehe LIESMICH.md); in Postgres 16 zweimal fehlerfrei ausgeführt, pg_net dabei simuliert.
